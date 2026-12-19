@@ -45,6 +45,22 @@ Cenário procedural, papel de parede, quadros, sangue, sons sintetizados (WebAud
 - **Antique Coffee Mill** — NollieInward — CC BY 4.0 — Sketchfab (cozinha)
 - **Old Gas Stove and Oven** — Glowbox 3D — CC BY 4.0 — Sketchfab (cozinha)
 
+- **Troll Cannibal** (boss.glb — chefe O Patriarca) — Kazimir (@Waytan) — CC BY 4.0
+  — https://sketchfab.com/3d-models/troll-annibal-b70ae5e699434926a3ab8a97e08b8e9b
+  (clip único de 81,25s fatiado no motor: idle/walk/run/attack/hit/death)
+- **Crow** (crow.glb — corvo animado das janelas, clip TakeOff) — Alexei Ostapenko
+  (@alexanders823) — CC BY 4.0
+  — https://sketchfab.com/3d-models/crow-d5a9b0df4da3493688b63ce42c8a83e2
+- **Zombie Dog animation** (dog-zombie.glb — cães zumbis, clips idle/walk/run/attack)
+  — upload de hino (@Slava251114) — CC BY 4.0 conforme a página do Sketchfab
+  — https://sketchfab.com/3d-models/zombie-dog-animation-cfe2c0015d284edd9d826a4e266080e2
+  RESSALVA DE PROCEDÊNCIA: o uploader declara que o modelo não é dele e pede
+  crédito a "3Drt" (3DRT.com). Registrar e avaliar troca antes de uso comercial;
+  o fallback Fox CC0 continua no código se o GLB for removido.
+
+Nota: o modelo "Kalaban - Bruiser Monster" foi descartado no check (só clip
+Walking, sem ataque); o mini-chefe O Açougueiro usa clone do zumbi + avental/cutelo.
+
 Atribuição aos autores acima conforme CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/). Modelos modificados
 (otimização, decimação e renomeação de clips/ossos) a partir dos originais.
