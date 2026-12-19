@@ -10,8 +10,8 @@ test('blend correndo = run total',()=>{assert.equal(blend(4.3).run,1)});
 test('blend contínuo sem saltos',()=>{let prev=blend(0);for(let s=.1;s<=4.5;s+=.1){const b=blend(s);
  for(const k in b)assert.ok(Math.abs(b[k]-prev[k])<.25,`${k} saltou em ${s}`);prev=b}});
 test('stride: timeScale walk/run casados com velocidade',()=>{
- assert.ok(Math.abs(clamp(2.2/2.05,.45,1.35)-1.07)<.01);
- assert.ok(Math.abs(clamp(4.3/4.15,.7,1.25)-1.04)<.01)});
+ assert.ok(Math.abs(clamp(2.2/1.35,.5,1.9)-1.63)<.01);
+ assert.ok(Math.abs(clamp(4.3/2.6,.7,1.9)-1.65)<.01)});
 test('cofre aceita só 0315 no código',()=>{assert.match(src,/code==='0315'/);assert.doesNotMatch(src,/code==='1234'/)});
 test('finais: B exige 4 docs, C exige 0 tiros',()=>{
  const ending=(docs,shots)=>['d1','d2','d3','carta'].every(k=>docs[k])?'B':shots===0?'C':'A';
@@ -24,7 +24,7 @@ test('qualidade adaptativa mobile: cai com frame lento, sobe com folga',()=>{
  let pr=1.15;const step=avg=>{if(avg>.038&&pr>.95)pr=Math.max(.95,pr-.07);else if(avg<.02&&pr<1.4)pr=Math.min(1.4,pr+.08);return pr};
  assert.ok(step(.05)<1.15);pr=1.15;assert.ok(step(.01)>1.15);pr=.95;assert.equal(step(.09),.95)});
 test('qualidade: antialias, pixelRatio alto, anisotropia',()=>{assert.match(src,/antialias:true/);assert.match(src,/pr:MOBILE\?1\.15/);assert.match(src,/getMaxAnisotropy/)});
-test('luzes: farois, lustres e postes reais',()=>{assert.match(src,/carSpot\.intensity=out\?170/);assert.match(src,/nChand=MOBILE\?2:4/);assert.match(src,/PointLight\(0xffb860/)});
+test('luzes: farois, lustres e postes reais',()=>{assert.match(src,/carSpot\.intensity=out\?170/);assert.match(src,/nChand=4/);assert.match(src,/PointLight\(0xffb860/)});
 test('BFS nextStep existe e inimigos usam moveTo',()=>{assert.match(src,/function nextStep/);assert.match(src,/moveTo\(e,P\.pos/ )});
 test('save/checkpoint em localStorage',()=>{assert.match(src,/localStorage\.setItem\(SAVE/);assert.match(src,/mansao-sombria-save/)});
 test('personagens: 3 opções e escolha salva',()=>{
@@ -88,5 +88,22 @@ test('iluminação: lanterna forte/larga e ambiente legível sem perder terror',
  assert.match(g,/SpotLight\(0xfff4e2,0,42,\.64,\.55,1\.12\)/);
  assert.match(g,/MOBILE\?135:112/);
  assert.match(g,/toneMappingExposure=IN\.visible\?\(P\.light\?1\.56:1\.36\)/);
- assert.match(g,/hemi\.intensity=P\.light\?\(MOBILE\?\.88:\.56\)/);
+ assert.match(g,/hemi\.intensity=IN\.visible\?\(P\.light\?\(MOBILE\?\.88:\.56\)/);
 });
+
+test('movimento: pés no chão, sem levitar/deslizar',()=>{
+ assert.match(src,/function groundPlayer/);assert.match(src,/lToe:B\('LeftToeBase'\)/);
+ assert.match(src,/blobShadow/);assert.doesNotMatch(src,/sz\.y\*\.02/);
+ assert.match(src,/p\.vel\.x=lerp\(p\.vel\.x,vx\*sp/);
+ assert.match(src,/p\.speed=Math\.hypot\(p\.vel\.x,p\.vel\.z\)/);
+ // ciclo walk 1.2s a 2.2m/s com timeScale 1.63 = 1.62m/ciclo (passada realista)
+ assert.ok(Math.abs(2.2*1.2/(2.2/1.35)-1.62)<.01)});
+test('colisão: cápsula maior, câmera não atravessa parede, near plane',()=>{
+ assert.match(src,/collides\(nx,p\.pos\.z,\.42\)/);
+ assert.match(src,/collides\(x,z,\.28\)/);
+ assert.match(src,/collides\(camera\.position\.x,camera\.position\.z,\.24\)/);
+ assert.match(src,/PerspectiveCamera\(62,innerWidth\/innerHeight,\.12,700\)/)});
+test('luzes: lustres reais, abajures e postes na entrada',()=>{
+ assert.match(src,/gateLamps/);assert.match(src,/lampLights/);
+ assert.match(src,/PointLight\(0xffa64d/);assert.match(src,/MOBILE\?21:24/);
+ assert.match(src,/toneMappingExposure=IN\.visible\?\(P\.light\?1\.56:1\.36\):1\.4/)});
