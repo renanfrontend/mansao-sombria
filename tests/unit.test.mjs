@@ -47,3 +47,8 @@ test('landscape: CSS reposiciona HUD/controles/menu e dica de girar',()=>{
  assert.match(html,/#rotateTip/);assert.match(html,/Gire o celular/);
  assert.match(html,/safe-area-inset-left/);assert.match(html,/100dvh/);
  assert.match(html,/#start\{flex-direction:row/);});
+test('tela cheia: botão no menu + ícone no HUD + Fullscreen API com fallback',()=>{
+ assert.match(html,/id="btnFullMenu"/);assert.match(html,/id="btnFull"/);
+ assert.match(html,/requestFullscreen/);assert.match(html,/webkitRequestFullscreen/);
+ assert.match(html,/exitFullscreen/);assert.match(html,/fullscreenchange/);
+ assert.match(html,/aria-label="Tela cheia"/);assert.match(html,/TELA CHEIA/);});

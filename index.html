@@ -158,6 +158,7 @@ body.cine #cineSkip{display:block}
  <button class="sb" id="btnInv" aria-label="Mochila" title="Mochila"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM9 8V6a3 3 0 0 1 6 0v2M9 13h6v5H9z"/></svg></button>
  <button class="sb" id="btnMap" aria-label="Mapa" title="Mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></button>
  <button class="sb" id="btnCam" aria-label="Câmera" title="Câmera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+ <button class="sb" id="btnFull" aria-label="Tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div>
 <div id="rotateTip" role="status"><span>↻ Gire o celular para jogar na horizontal</span><button id="rotateTipX" aria-label="Fechar dica">×</button></div>
 <div id="cineTitle">MANSÃO<br>SOMBRIA</div><button id="cineSkip">PULAR ≫</button>
@@ -168,6 +169,7 @@ body.cine #cineSkip{display:block}
   <button class="play" id="btnStart">ENTRAR NA MANSÃO</button>
   <button class="play hidden" id="btnContinue" style="background:rgba(16,32,15,.9)">▶ CONTINUAR DO CHECKPOINT</button>
   <button class="play" id="btnIntro" style="background:rgba(13,13,20,.88)">▶ ASSISTIR ABERTURA</button>
+  <button class="play" id="btnFullMenu" style="background:rgba(13,20,16,.88)">⛶ TELA CHEIA</button>
   <div id="loading">Carregando modelos 3D…</div>
   <div class="keys"><b>Celular:</b> joystick anda (empurre até a borda para correr) • arraste a tela para olhar • botões na tela.<br><b>PC:</b> WASD + Shift • arraste o mouse • clique ou Espaço atira • botão direito mira • E usar • R recarregar • F lanterna • V câmera • M mapa • I mochila • Q giro 180° • B câmera lenta</div>
  </div>
@@ -202,6 +204,27 @@ function __startNow(){
  if(b)b.textContent='CARREGANDO…';if(l)l.textContent='Carregando o jogo 3D, um instante…';
  setTimeout(function(){if(!window.__gameReady){var l2=document.getElementById('loading');
   if(l2)l2.innerHTML='A conexão está lenta. Aguarde ou jogue a <a href="/2d.html" style="color:#ffd98a">versão leve 2D</a>.';}},15000);}
+/* Tela cheia: menu + HUD, Fullscreen API com fallback (webkit/iPhone). */
+window.__toggleFullscreen=function(){
+ var d=document,el=d.documentElement;
+ function fsEl(){return d.fullscreenElement||d.webkitFullscreenElement||null}
+ function sync(){var on=!!fsEl(),b=document.getElementById('btnFullMenu'),i=document.getElementById('btnFull');
+  if(b)b.textContent=on?'⛶ SAIR DA TELA CHEIA':'⛶ TELA CHEIA';
+  if(i)i.classList.toggle('on',on);
+  setTimeout(function(){window.dispatchEvent(new Event('resize'))},60)}
+ if(!window.__fsSync){window.__fsSync=true;d.addEventListener('fullscreenchange',sync);d.addEventListener('webkitfullscreenchange',sync)}
+ if(fsEl()){var ex=d.exitFullscreen||d.webkitExitFullscreen;if(ex){var r=ex.call(d);if(r&&r.catch)r.catch(function(){})}sync();return}
+ var req=el.requestFullscreen||el.webkitRequestFullscreen;
+ if(req){try{var p=el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):el.webkitRequestFullscreen();
+   if(p&&p.catch)p.catch(function(){try{el.requestFullscreen()}catch(e){}})}catch(e){try{el.requestFullscreen()}catch(e2){}}
+  setTimeout(sync,300);return}
+ /* Fallback (ex.: Safari iPhone sem Fullscreen API): esconde a barra e avisa. */
+ try{window.scrollTo(0,1)}catch(e){}
+ var l=document.getElementById('loading');
+ if(l&&!document.body.classList.contains('play'))l.textContent='Neste navegador a tela cheia não é suportada: gire o celular ou adicione o jogo à tela inicial.';
+ var m=document.getElementById('msg');
+ if(m&&document.body.classList.contains('play')){m.textContent='Tela cheia não suportada neste navegador.';m.classList.add('show');setTimeout(function(){m.classList.remove('show')},2600)}
+};
 document.addEventListener('DOMContentLoaded',function(){
  function tap(el,fn){if(!el)return;el.addEventListener('click',fn);el.addEventListener('touchend',function(e){e.preventDefault();fn(e)},{passive:false})}
  tap(document.getElementById('btnStart'),__tryStart);
@@ -209,6 +232,9 @@ document.addEventListener('DOMContentLoaded',function(){
  var bc=document.getElementById('btnContinue');
  try{if(localStorage.getItem('mansao-sombria-save')&&bc)bc.classList.remove('hidden')}catch(e){}
  tap(bc,function(){if(window.__continueGame)window.__continueGame();else __startNow()});
+ var __fsLast=0;function fsTap(e){var now=Date.now();if(now-__fsLast<600)return;__fsLast=now;if(e)e.preventDefault();window.__toggleFullscreen()}
+ tap(document.getElementById('btnFullMenu'),fsTap);
+ tap(document.getElementById('btnFull'),fsTap);
 });
 </script>
 
