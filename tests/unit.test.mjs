@@ -81,3 +81,10 @@ test('modelos futuros com fallback: boss, dog-zombie run, crow, sneak/getting-up
  assert.match(src,/clipAct\(\/sneak\|crouch\/i\)/);
  assert.match(src,/getting\.\?up/);assert.match(src,/e\.guAct/);
  assert.match(src,/models:\(\)=>\(\{boss:!!BOSSP,crow:!!CROWP,dog:!!DOGP\}\)/)});
+test('iluminação: lanterna forte/larga e ambiente legível sem perder terror',()=>{
+ const g=src;
+ assert.match(g,/SpotLight\(0xfff4e2,0,42,\.64,\.55,1\.12\)/);
+ assert.match(g,/MOBILE\?135:112/);
+ assert.match(g,/toneMappingExposure=IN\.visible\?\(P\.light\?1\.56:1\.36\)/);
+ assert.match(g,/hemi\.intensity=P\.light\?\(MOBILE\?\.88:\.56\)/);
+});

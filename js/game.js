@@ -25,7 +25,7 @@ const SAVE='mansao-sombria-save';
 /* ================= Render + pós-processamento ================= */
 const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:MOBILE?'default':'high-performance',failIfMajorPerformanceCaveat:false});
 renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;
 renderer.shadowMap.enabled=!MOBILE;renderer.shadowMap.type=MOBILE?THREE.BasicShadowMap:THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x020306);
 const FOG_IN=new THREE.FogExp2(0x05070b,.058),FOG_OUT=new THREE.FogExp2(0x0b1018,.016);scene.fog=FOG_OUT;
@@ -341,11 +341,11 @@ const dust=(()=>{const n=MOBILE?180:800,a=new Float32Array(n*3);for(let i=0;i<n;
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const p=new THREE.Points(g,new THREE.PointsMaterial({color:0xd8c9a3,size:.03,transparent:true,opacity:.45,depthWrite:false}));IN.add(p);return p})();
 
 /* ================= Luzes ================= */
-const hemi=new THREE.HemisphereLight(0x6f86b8,0x1a120c,MOBILE?.5:.32);scene.add(hemi);
-const moon=new THREE.DirectionalLight(0x8fa8d8,.2);moon.position.set(-60,90,-300);moon.target.position.set(0,0,-150);scene.add(moon,moon.target);
-const flash=new THREE.SpotLight(0xfff4e2,0,32,.5,.62,1.45);flash.map=cookie;flash.castShadow=true;flash.shadow.mapSize.set(MOBILE?512:1024,MOBILE?512:1024);
+const hemi=new THREE.HemisphereLight(0x8aa2cc,0x2e2016,MOBILE?.72:.46);scene.add(hemi);
+const moon=new THREE.DirectionalLight(0x8fa8d8,.34);moon.position.set(-60,90,-300);moon.target.position.set(0,0,-150);scene.add(moon,moon.target);
+const flash=new THREE.SpotLight(0xfff4e2,0,42,.64,.55,1.12);flash.map=cookie;flash.castShadow=true;flash.shadow.mapSize.set(MOBILE?512:1024,MOBILE?512:1024);
 flash.shadow.bias=-.0004;flash.shadow.camera.near=.2;scene.add(flash,flash.target);
-const fill=new THREE.PointLight(0xffe8c8,0,5.5,2);fill.visible=!MOBILE;scene.add(fill);
+const fill=new THREE.PointLight(0xffe8c8,0,7.5,1.7);scene.add(fill);
 const muzzleL=new THREE.PointLight(0xffc070,0,9,2);muzzleL.visible=!MOBILE;scene.add(muzzleL);
 const carSpot=new THREE.SpotLight(0xfff2d0,0,48,.5,.45,1.3);scene.add(carSpot,carSpot.target);
 const garageSpot=new THREE.SpotLight(0xffe6b0,0,14,.6,.6,1.5);garageSpot.position.set(wx(33)+1.9,.75,wz(3));garageSpot.target.position.set(wx(30),0,wz(3.4));scene.add(garageSpot,garageSpot.target);
@@ -847,8 +847,8 @@ function updCamera(dt){const p=P.pos;let sx=0,sz=0;if(shake>0){shake=Math.max(0,
  if(camMode===1){camera.getWorldDirection(_v3);flash.position.copy(camera.position).add(_v.set(-_v3.z,0,_v3.x).multiplyScalar(.12));flash.position.y-=.12;flash.target.position.copy(camera.position).addScaledVector(_v3,10)}
  else if(aiming&&gun){computeAim();flash.position.copy(muzzle);flash.target.position.copy(muzzle).addScaledVector(aimDir,10)}
  else{flash.position.set(p.x+Math.sin(P.yaw)*.3,1.35,p.z+Math.cos(P.yaw)*.3);flash.target.position.set(p.x+Math.sin(P.yaw)*9,.5,p.z+Math.cos(P.yaw)*9)}
- flash.intensity=P.light?(Math.random()<.008?rnd(22,40):(MOBILE?80:66)):0;fill.position.copy(flash.position);fill.intensity=P.light&&!MOBILE?1.6:0;
- cone.visible=P.light&&Q.cone&&IN.visible;if(cone.visible){cone.position.copy(flash.position);cone.lookAt(flash.target.position);coneMat.uniforms.k.value=MOBILE?.045:.06}
+ flash.intensity=P.light?(Math.random()<.008?rnd(45,75):(MOBILE?135:112)):0;fill.position.copy(flash.position);fill.intensity=P.light?(MOBILE?3.2:2.4):0;
+ cone.visible=P.light&&Q.cone&&IN.visible;if(cone.visible){cone.position.copy(flash.position);cone.lookAt(flash.target.position);coneMat.uniforms.k.value=MOBILE?.06:.075}
  laser.visible=dot.visible=aiming&&state.mode==='play';if(laser.visible){computeAim();const wd=rayWall(muzzle.x,muzzle.z,aimDir.x,aimDir.z,25)/Math.max(.05,Math.hypot(aimDir.x,aimDir.z)),h=rayEnemy(muzzle,aimDir,wd),L=h?h.t:wd;
   const a=laser.geometry.attributes.position.array;a[0]=muzzle.x;a[1]=muzzle.y;a[2]=muzzle.z;_v.copy(muzzle).addScaledVector(aimDir,L);a[3]=_v.x;a[4]=_v.y;a[5]=_v.z;laser.geometry.attributes.position.needsUpdate=true;dot.position.copy(_v)}}
 
@@ -900,9 +900,9 @@ let LT=-1,thunderT=9,creakT=8,ghostT=0,TT=0;
 function lightning(){LT=0;setTimeout(()=>sfx.thunder(),rnd(250,1100));if(IN.visible&&ghost&&Math.random()<.4&&state.mode==='play')showGhost()}
 function showGhost(){const a=lookYaw+rnd(-.35,.35);for(let r=13;r>7;r-=1.5){const x=P.pos.x+Math.sin(a)*r,z=P.pos.z+Math.cos(a)*r;
  if(!collides(x,z,.4)&&los(P.pos.x,P.pos.z,x,z)){ghost.position.set(x,0,z);ghost.rotation.y=Math.atan2(P.pos.x-x,P.pos.z-z);ghost.visible=true;ghostT=1.3;whisper(x,z);return}}}
-function ambient(dt){if(LT>=0){LT+=dt;const f=LT<.07?1:LT<.15?.15:LT<.3?.8:LT<.6?.3*(1-(LT-.3)/.3):0;moon.intensity=(moon.userData.base||.2)+f*(OUT.visible?6:2.2);
+function ambient(dt){if(LT>=0){LT+=dt;const f=LT<.07?1:LT<.15?.15:LT<.3?.8:LT<.6?.3*(1-(LT-.3)/.3):0;moon.intensity=(moon.userData.base||.34)+f*(OUT.visible?6:2.2);
   sky.material.uniforms.f.value=f;winMat.color.setRGB(.53+f*1.6,.63+f*1.6,.8+f*1.6);clouds.forEach(c=>c.material.color.setRGB(.11+f*.5,.13+f*.5,.19+f*.55));if(LT>.7)LT=-1}
- else moon.intensity=moon.userData.base||.2;
+ else moon.intensity=moon.userData.base||.34;
  if((thunderT-=dt)<=0){lightning();thunderT=rnd(14,30)}
  rainWinTex.offset.y+=dt*.35;fireUniforms.t.value=TT;
  if(IN.visible){const pa=emberGeo.attributes.position.array;
@@ -912,8 +912,8 @@ function ambient(dt){if(LT>=0){LT+=dt;const f=LT<.07?1:LT<.15?.15:LT<.3?.8:LT<.6
   fireSmoke.forEach((sp,i)=>{sp.userData.ph=(sp.userData.ph+dt*.14)%1;const k=sp.userData.ph;
    sp.position.y=.95+k*1.7;sp.position.x=FX+Math.sin(TT*.7+i*2.1)*.14*k;sp.scale.setScalar(.45+k*1.15);sp.material.opacity=.13*(1-k)});
   coalMat.emissiveIntensity=1.45+Math.sin(TT*2.7)*.45+Math.sin(TT*7.3)*.2}
- fireLight.intensity=IN.visible?8.6+Math.sin(TT*9.1)*1.5+Math.sin(TT*23.7)*.9+Math.sin(TT*4.3)*1.1:0;fireLight.position.x=FX+Math.sin(TT*5.9)*.07;fireLight.position.y=.75+Math.sin(TT*8.3)*.05;candleLights.forEach((l,i)=>l.intensity=2+Math.sin(TT*13+i*2.4)*.35+Math.sin(TT*29+i)*.15);candleFlames.forEach((f,i)=>{const k=1+Math.sin(TT*15+i*3.1)*.18+Math.sin(TT*31+i)*.07;f.scale.set(.16*k,.3*(2-k)*.9,1);f.material.opacity=.82+Math.sin(TT*17+i)*.12});
- chand.forEach((c,i)=>{if(c.l)c.l.intensity=state.power?(Math.random()<.004?0:8+Math.sin(TT*30+i)*.4):0});
+ fireLight.intensity=IN.visible?12+Math.sin(TT*9.1)*1.5+Math.sin(TT*23.7)*.9+Math.sin(TT*4.3)*1.1:0;fireLight.position.x=FX+Math.sin(TT*5.9)*.07;fireLight.position.y=.75+Math.sin(TT*8.3)*.05;candleLights.forEach((l,i)=>l.intensity=3.4+Math.sin(TT*13+i*2.4)*.35+Math.sin(TT*29+i)*.15);candleFlames.forEach((f,i)=>{const k=1+Math.sin(TT*15+i*3.1)*.18+Math.sin(TT*31+i)*.07;f.scale.set(.16*k,.3*(2-k)*.9,1);f.material.opacity=.82+Math.sin(TT*17+i)*.12});
+ chand.forEach((c,i)=>{if(c.l)c.l.intensity=state.power?(Math.random()<.004?0:13+Math.sin(TT*30+i)*.4):0});
  garageSpot.intensity=G.car&&IN.visible?(Math.random()<.06?0:22):0;
  for(const c of'DSE')doors[c].forEach(d=>{if(d.open&&d.a<1.7){d.a=Math.min(1.7,d.a+dt*2.2);d.g.rotation.y=d.a}});
  if(state.safe&&safeDoor.rotation.y>-1.6)safeDoor.rotation.y=Math.max(-1.6,safeDoor.rotation.y-dt*2);
@@ -1233,7 +1233,7 @@ function post(dt){for(let i=mists.length-1;i>=0;i--){const m=mists[i];m.t+=dt;m.
   for(let i=0;i<nf;i++){const c=FLIES.c[i%2],t=TT*(3+i%5)+i;a[i*3]=c[0]+Math.sin(t)*.25;a[i*3+1]=c[1]+Math.sin(t*1.7)*.15;a[i*3+2]=c[2]+Math.cos(t*1.3)*.25}FLIES.p.geometry.attributes.position.needsUpdate=true}
  if(Q.fc%30===0)clouds.forEach((c,i)=>c.visible=Q.tier>0||i<3)
  if(OUT.visible&&(cawT-=dt)<=0){cawT=rnd(12,25);caw(rnd(-40,40),rnd(-200,-120))}
- renderer.toneMappingExposure=IN.visible?(P.light?1.32:1.18):1.15;if(IN.visible)hemi.intensity=P.light?(MOBILE?.58:.4):(MOBILE?.5:.32);
+ renderer.toneMappingExposure=IN.visible?(P.light?1.56:1.36):1.28;if(IN.visible)hemi.intensity=P.light?(MOBILE?.88:.56):(MOBILE?.72:.46);
  if(BO>0){BO-=dt;chand.forEach(c=>c.l&&(c.l.intensity=0));fireLight.intensity*=.05;candleLights.forEach(l=>l.intensity=0);flash.intensity*=Math.random()<.45?0:1}}
 const _reset=resetWorld;resetWorld=function(sv){if(sv&&sv.dif)DIFF=sv.dif;EV=Object.assign({},sv&&sv.ev||{});crow=null;BO=0;P.sneak=false;WINS.forEach(w=>w.material=winMat);_reset(sv);bossBar(false);
  const b=$('btnSneak');if(b)b.classList.remove('on');setTimeout(()=>state.mode==='play'&&say('Dificuldade: '+DF().n,1800),1500)};
