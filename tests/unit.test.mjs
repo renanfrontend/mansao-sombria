@@ -99,9 +99,9 @@ test('movimento: pés no chão, sem levitar/deslizar',()=>{
  // ciclo walk 1.2s a 2.2m/s com timeScale 1.63 = 1.62m/ciclo (passada realista)
  assert.ok(Math.abs(2.2*1.2/(2.2/1.35)-1.62)<.01)});
 test('colisão: cápsula maior, câmera não atravessa parede, near plane',()=>{
- assert.match(src,/moveCircle\(p\.pos,p\.vel\.x\*dt,p\.vel\.z\*dt,\.34\)/);
- assert.match(src,/collides\(x,z,\.22\)/);
- assert.match(src,/collides\(camera\.position\.x,camera\.position\.z,\.2\)/);
+ assert.match(src,/moveCircle\(p\.pos,p\.vel\.x\*dt,p\.vel\.z\*dt,\.36\)/);
+ assert.match(src,/collides\(x,z,\.3\)/);
+ assert.match(src,/collides\(camera\.position\.x,camera\.position\.z,\.28\)/);
  assert.match(src,/PerspectiveCamera\(62,innerWidth\/innerHeight,\.12,700\)/)});
 test('luzes: lustres reais, abajures e postes na entrada',()=>{
  assert.match(src,/gateLamps/);assert.match(src,/lampLights/);
@@ -110,7 +110,7 @@ test('luzes: lustres reais, abajures e postes na entrada',()=>{
 
 test('locomoção: colisão circular precisa, desliza e não trava entre mesa e parede',()=>{
  assert.match(src,/function circleBox/);assert.match(src,/function moveCircle/);
- assert.match(src,/moveCircle\(p\.pos,p\.vel\.x\*dt,p\.vel\.z\*dt,\.34\)/);
+ assert.match(src,/moveCircle\(p\.pos,p\.vel\.x\*dt,p\.vel\.z\*dt,\.36\)/);
  assert.match(src,/p\.realSpeed=dt>0\?Math\.hypot/);
  // simulação da mesma matemática: círculo vs AABB (mesa) + parede
  const clamp2=(v,a,b)=>v<a?a:v>b?b:v;
@@ -132,3 +132,20 @@ test('locomoção: stride calibrado por protagonista e velocidade real na anima�
  // patinação: timeScale*groundSpeed ≈ velocidade real (erro <2%)
  for(const [g,v] of [[1.05,2.2],[2.0,4.3],[1.35,2.2],[2.6,4.3]]){
   const ts=clamp(v/g,.45,2.3);assert.ok(Math.abs(ts*g-v)/v<.02)}});
+
+test('armas: 6 armas, pickups pelo caminho, troca e munição',()=>{
+ for(const k of['knife','bat','pistol','shotgun','winchester','flame'])
+  assert.match(src,new RegExp(k+':\\{name:'));
+ assert.match(src,/k:'weapon',w:'shotgun'/);assert.match(src,/k:'wammo',w:'flame'/);
+ assert.match(src,/function cycleWeapon/);assert.match(src,/btnWeapon/);
+ assert.match(html,/id="btnWeapon"/)});
+test('primeira pessoa: viewmodel com braços, ADS, FOV 76',()=>{
+ assert.match(src,/buildViewArms/);assert.match(src,/camMode===1\?76/);
+ assert.match(src,/P\.ads/);assert.match(src,/refreshWeapon/)});
+test('colisão robusta: depenetrate, substep fino, câmera .28',()=>{
+ assert.match(src,/function depenetrate/);assert.match(src,/\/\.025/);
+ assert.match(src,/depenetrate\(camera\.position,\.28\)/);
+ assert.match(src,/separação|pd<\.72/)});
+test('zumbis: sway, burn DoT, separação',()=>{
+ assert.match(src,/e\.burn/);assert.match(src,/rotation\.z=Math\.sin\(TT\*2\.1/);
+ assert.match(src,/sd<\.75/)});
