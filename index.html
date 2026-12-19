@@ -6,7 +6,7 @@
 <title>Mansão Sombria 3D — Survival Horror</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#e8e0d0;font-family:Georgia,serif}
-#c{position:fixed;inset:0;touch-action:none}.hud{position:fixed;z-index:5;pointer-events:none;text-shadow:0 2px 8px #000}
+#c{position:fixed;inset:0;touch-action:none;filter:saturate(1.25) contrast(1.08)}.hud{position:fixed;z-index:5;pointer-events:none;text-shadow:0 2px 8px #000}
 #top{top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;display:flex;justify-content:space-between;gap:10px}
 .panel{background:rgba(8,8,10,.72);border:1px solid rgba(190,160,110,.45);border-radius:10px;padding:8px 11px}
 #hpbar{width:132px;height:10px;background:#2a1114;border:1px solid #7a2b2b;border-radius:5px;overflow:hidden;margin-top:4px}
@@ -31,10 +31,13 @@
 #invCard{width:min(94vw,520px);max-height:86vh;overflow:auto;background:#111014;border:1px solid #8a744e;border-radius:12px;padding:20px}
 .item{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #333}
 .use{border:1px solid #c9a86a;background:#241414;color:#f3e5c3;border-radius:6px;padding:7px 12px;font-family:Georgia,serif}
+#grade{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle at 50% 42%,transparent 52%,rgba(2,4,12,.55) 100%),linear-gradient(rgba(20,40,80,.10),rgba(60,20,10,.12));mix-blend-mode:multiply}
 #damage{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle,transparent 45%,rgba(180,0,0,.65));opacity:0;transition:opacity .15s}
 #loading{font-size:14px;color:#cbb98f;margin-top:10px}
 #intro{position:fixed;inset:0;z-index:20;background:#000;display:none;overflow:hidden}
 #intro.on{display:block}
+#introVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;display:none}
+#cpTag{position:absolute;left:16px;top:calc(env(safe-area-inset-top) + 16px);z-index:22;padding:8px 14px;border:1px solid rgba(201,168,106,.6);background:rgba(8,6,6,.78);color:#f3e5c3;font:700 12px Georgia,serif;letter-spacing:.18em;display:none}
 #introImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease;animation:kenburns 14s ease forwards}
 @keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.14)}}
 #introShade{position:absolute;inset:0;background:radial-gradient(circle,transparent 40%,rgba(0,0,0,.75));pointer-events:none}
@@ -55,7 +58,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<canvas id="c"></canvas><div id="damage"></div>
+<canvas id="c"></canvas><div id="grade"></div><div id="damage"></div>
 <div class="hud" id="top">
  <div class="panel"><div class="small">Vida</div><div id="hpbar"><div id="hpfill"></div></div><div id="ammo" style="margin-top:5px">🔫 6 / 0</div></div>
  <div class="panel" id="objective">Objetivo: explore a mansão.</div>
@@ -71,10 +74,10 @@
  <div class="small">Survival horror 3D para celular</div><h1>MANSÃO<br>SOMBRIA 3D</h1>
  <p>Você acordou no saguão de uma mansão abandonada. A porta principal está trancada, algo se arrasta nos corredores e sua única luz é uma lanterna fraca.</p>
  <p><b>Celular:</b> joystick anda • arraste na tela para olhar • botões para interagir, atirar, lanterna e mochila.<br><b>PC:</b> WASD + mouse (arrastar), E, Espaço, F, I.</p>
- <button class="play" id="btnStart">ENTRAR NA MANSÃO</button><button class="play" id="btnIntro" style="background:#0d0d14">▶ ASSISTIR ABERTURA</button><div id="loading">Carregando modelos 3D…</div>
+ <button class="play" id="btnStart">ENTRAR NA MANSÃO</button><button class="play hidden" id="btnContinue" style="background:#10200f">▶ CONTINUAR DO CHECKPOINT</button><button class="play" id="btnIntro" style="background:#0d0d14">▶ ASSISTIR ABERTURA</button><div id="loading">Carregando modelos 3D…</div>
 </div>
 
-<div id="intro"><img id="introImg" alt=""><div id="introShade"></div><div id="introTitle">MANSÃO<br>SOMBRIA</div><div id="introSub"></div><div id="splash"><img id="splashLogo" alt="RA Labs"><div id="splashText">Desenvolvido por RA Labs</div><div id="splashCredits" style="display:none"><div class="small2">Produção e desenvolvimento</div><div class="small2">Artes e direção</div><div style="margin-top:10px;font-size:1.25em;letter-spacing:.08em">Renan Augusto</div></div></div><button id="btnSkip">PULAR ≫</button></div>
+<div id="intro"><video id="introVideo" playsinline preload="auto"></video><div id="cpTag">💾 CHECKPOINT SALVO</div><img id="introImg" alt=""><div id="introShade"></div><div id="introTitle">MANSÃO<br>SOMBRIA</div><div id="introSub"></div><div id="splash"><img id="splashLogo" alt="RA Labs"><div id="splashText">Desenvolvido por RA Labs</div><div id="splashCredits" style="display:none"><div class="small2">Produção e desenvolvimento</div><div class="small2">Artes e direção</div><div style="margin-top:10px;font-size:1.25em;letter-spacing:.08em">Renan Augusto</div></div></div><button id="btnSkip">PULAR ≫</button></div>
 <div class="screen hidden" id="over"><h2>VOCÊ MORREU</h2><p>A mansão guardou mais um segredo.</p><button class="play" data-restart>TENTAR NOVAMENTE</button></div>
 <div class="screen hidden" id="win"><h1>VOCÊ ESCAPOU</h1><p id="winText"></p><button class="play" data-restart>JOGAR NOVAMENTE</button></div>
 <div id="inv" class="hidden"><div id="invCard"><h3 style="letter-spacing:.15em">MOCHILA</h3><div id="invList"></div><button class="play" id="btnCloseInv" style="width:100%">FECHAR</button></div></div>
@@ -82,7 +85,9 @@
 <script>
 window.__gameReady=false;window.__startQueued=false;
 function __tryStart(e){if(e)e.preventDefault();
- if(!window.__introSeen&&window.__playIntro){window.__playIntro(function(){__tryStart()});return}
+ if(window.__playIntro&&!window.__introPlaying){window.__playIntro(function(){__startNow()});return}
+ __startNow()}
+function __startNow(){
  if(window.__startGame){window.__startGame();return}
  window.__startQueued=true;
  var b=document.getElementById('btnStart'),l=document.getElementById('loading');
@@ -94,57 +99,61 @@ document.addEventListener('DOMContentLoaded',function(){
  ['btnStart'].forEach(function(id){var b=document.getElementById(id);if(!b)return;
   b.addEventListener('click',__tryStart);b.addEventListener('touchend',__tryStart,{passive:false});});
  document.querySelectorAll('[data-restart]').forEach(function(b){
-  b.addEventListener('click',__tryStart);b.addEventListener('touchend',__tryStart,{passive:false});});
+  b.addEventListener('click',__startNow);b.addEventListener('touchend',function(e){e.preventDefault();__startNow()},{passive:false});});
+ var bc=document.getElementById('btnContinue');
+ try{if(localStorage.getItem('mansao-sombria-save')&&bc)bc.classList.remove('hidden')}catch(e){}
+ if(bc){var goC=function(e){e.preventDefault();if(window.__continueGame)window.__continueGame();else __startNow()};
+  bc.addEventListener('click',goC);bc.addEventListener('touchend',goC,{passive:false})}
 });
 </script>
 
 <script>
 (function(){
 var scenes=[
- {img:'assets/intro/cena1-estrada.jpg',dur:12000,text:'Três dias. Foi o tempo que meu irmão Rafael passou desaparecido, desde que voltou à mansão da nossa família para vender a casa. Ninguém acreditou quando eu disse que algo estava errado. Então, numa noite de chuva, eu peguei o carro e dirigi até lá sozinho.'},
- {img:'assets/intro/cena2-porta.jpg',dur:11000,text:'A mansão estava exatamente como nas minhas lembranças de infância... só que morta. E a porta da frente... estava aberta. Rafael nunca deixaria a porta aberta.'},
- {img:'assets/intro/cena3-saguao.jpg',dur:11000,text:'Com a lanterna na mão, eu entrei chamando o nome dele. Ninguém respondeu. Só o som da chuva, e algo se arrastando lá dentro, no escuro.'},
- {img:'assets/intro/cena4-criatura.jpg',dur:8000,text:'Se você está ouvindo isso... é porque eu ainda não saí de lá.'},
- {img:'assets/intro/cena1-estrada.jpg',dur:4500,title:true,text:'Bem-vindo à Mansão Sombria.'}
+ {img:'assets/intro/cena1-estrada.jpg',audio:'intro1',dur:21800,text:'Três dias. Foi o tempo que meu irmão Rafael passou desaparecido, desde que voltou à mansão da nossa família para vender a casa. Ninguém acreditou quando eu disse que algo estava errado. Então, numa noite de chuva, eu peguei o carro e dirigi até lá sozinho.'},
+ {img:'assets/intro/cena2-porta.jpg',audio:'intro2',audio:'intro3',dur:13500,text:'A mansão estava exatamente como nas minhas lembranças de infância... só que morta. E a porta da frente... estava aberta. Rafael nunca deixaria a porta aberta.'},
+ {img:'assets/intro/cena3-saguao.jpg',dur:17800,text:'Com a lanterna na mão, eu entrei chamando o nome dele. Ninguém respondeu. Só o som da chuva, e algo se arrastando lá dentro, no escuro.'},
+ {img:'assets/intro/cena4-criatura.jpg',audio:'intro4',dur:5900,text:'Se você está ouvindo isso... é porque eu ainda não saí de lá.'},
+ {img:'assets/intro/cena1-estrada.jpg',audio:'intro5',dur:4500,title:true,text:'Bem-vindo à Mansão Sombria.'}
 ];
-var idx=0,timer=null,playing=false,afterIntro=null,audioCtx=null,musicNodes=[];
-scenes.forEach(function(sc){fetch(sc.img+'.b64').then(function(r){return r.text()}).then(function(t){
+var idx=0,timer=null,playing=false,afterIntro=null,audioCtx=null,musicNodes=[];var INTRO_SCENES=scenes.slice();
+scenes.forEach(function(sc){fetch(sc.img+'.b64?v=3').then(function(r){return r.text()}).then(function(t){
  var bin=atob(t.trim()),arr=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
  sc.url=URL.createObjectURL(new Blob([arr],{type:'image/jpeg'}))}).catch(function(){sc.url=sc.img})});
 function $(id){return document.getElementById(id)}
+var musicAudio=null;
 function startMusic(){try{
- audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
- var ctx=audioCtx;if(ctx.state==='suspended')ctx.resume();
- var master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination);musicNodes.push(master);
- // chuva (ruído filtrado)
- var len=ctx.sampleRate*2,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
- for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
- var noise=ctx.createBufferSource();noise.buffer=buf;noise.loop=true;
- var nf=ctx.createBiquadFilter();nf.type='lowpass';nf.frequency.value=900;
- var ng=ctx.createGain();ng.gain.value=.05;noise.connect(nf);nf.connect(ng);ng.connect(master);noise.start();musicNodes.push(noise);
- // drone grave
- [55,58.27,110].forEach(function(f){var o=ctx.createOscillator();o.type='sine';o.frequency.value=f;
-  var g=ctx.createGain();g.gain.value=.035;o.connect(g);g.connect(master);o.start();musicNodes.push(o)});
- // piano de terror espaçado
- var notes=[220,261.63,196,174.61,164.81,146.83];
- window.__introPiano=setInterval(function(){if(!playing)return;
-  var o=ctx.createOscillator();o.type='triangle';o.frequency.value=notes[Math.floor(Math.random()*notes.length)];
-  var g=ctx.createGain();g.gain.setValueAtTime(.12,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+2.8);
-  o.connect(g);g.connect(master);o.start();o.stop(ctx.currentTime+3)},3400);
+ if(musicAudio){musicAudio.volume=.30;var p0=musicAudio.play();if(p0&&p0.catch)p0.catch(function(){});return}
+ loadNarration('trilha-loop').then(function(url){
+  if(!playing)return;
+  musicAudio=new Audio(url);musicAudio.loop=true;musicAudio.volume=.30;
+  var pr=musicAudio.play();if(pr&&pr.catch)pr.catch(function(){});
+ }).catch(function(){});
 }catch(e){}}
-function stopMusic(){clearInterval(window.__introPiano);musicNodes.forEach(function(n){try{n.stop?n.stop():n.disconnect()}catch(e){}});musicNodes=[]}
-function speak(text,done){
+function stopMusic(){if(musicAudio){try{musicAudio.pause()}catch(e){}}}
+var narrationAudio=null,narrationCache={};
+function stopNarration(){if(narrationAudio){try{narrationAudio.pause();narrationAudio.currentTime=0}catch(e){}narrationAudio=null}}
+function loadNarration(id){
+ if(narrationCache[id])return Promise.resolve(narrationCache[id]);
+ return fetch('assets/audio/'+id+'.mp3.b64?v=1').then(function(r){if(!r.ok)throw new Error(id);return r.text()})
+  .then(function(t){var bin=atob(t.trim()),arr=new Uint8Array(bin.length);
+   for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+   var url=URL.createObjectURL(new Blob([arr],{type:'audio/mpeg'}));narrationCache[id]=url;return url});
+}
+function speak(text,done,audioId){
  var called=false;function finish(){if(!called){called=true;done()}}
- try{
-  if(!('speechSynthesis' in window)){setTimeout(finish,scenes[idx].dur);return}
-  speechSynthesis.cancel();
-  var u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';u.rate=.92;u.pitch=.75;
-  var vs=speechSynthesis.getVoices().filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf('pt')===0});
-  if(vs.length)u.voice=vs[0];
-  u.onend=finish;u.onerror=function(){setTimeout(finish,1200)};
-  speechSynthesis.speak(u);
-  setTimeout(finish,scenes[idx].dur+6000); // trava de segurança
- }catch(e){setTimeout(finish,scenes[idx].dur)}
+ stopNarration(); /* garante UMA única voz: para qualquer narração anterior */
+ if(!audioId){setTimeout(finish,scenes[idx].dur);return}
+ var minT=Date.now()+Math.min(scenes[idx].dur,9000);
+ loadNarration(audioId).then(function(url){
+  if(!playing){finish();return}
+  stopNarration();
+  var a=new Audio(url);a.volume=1;narrationAudio=a;
+  a.onended=function(){setTimeout(finish,Math.max(0,minT-Date.now()))};
+  a.onerror=function(){setTimeout(finish,Math.max(0,minT-Date.now()))};
+  var pr=a.play();if(pr&&pr.catch)pr.catch(function(){setTimeout(finish,Math.max(0,minT-Date.now()))});
+ }).catch(function(){setTimeout(finish,scenes[idx].dur)});
+ setTimeout(finish,scenes[idx].dur+8000); /* trava de segurança */
 }
 function showScene(){
  if(!playing)return;
@@ -157,13 +166,15 @@ function showScene(){
   title.style.opacity=sc.title?1:0;
   sub.textContent=sc.text;sub.style.opacity=1;
  },650);
- speak(sc.text,function(){idx++;showScene()});
+ speak(sc.text,function(){idx++;showScene()},sc.audio);
 }
 function endIntro(){
- if(!playing)return;playing=false;clearTimeout(timer);
- try{speechSynthesis.cancel()}catch(e){}
+ if(!playing)return;playing=false;window.__introPlaying=false;clearTimeout(timer);
+ var v=$('introVideo');if(v){try{v.pause()}catch(e){}v.style.display='none'}
+ var cp=$('cpTag');if(cp)cp.style.display='none';
+ stopNarration();
  stopMusic();$('intro').classList.remove('on');var sp=$('splash');if(sp)sp.classList.remove('on');
- window.__introSeen=true;
+ window.__introSeen=true;scenes.splice(0,scenes.length);INTRO_SCENES.forEach(function(x){scenes.push(x)});
  var cb=afterIntro;afterIntro=null;if(cb)cb();
 }
 function impactSound(){try{
@@ -179,8 +190,8 @@ function impactSound(){try{
  var f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=500;
  var ng=ctx.createGain();ng.gain.value=.5;n.connect(f);f.connect(ng);ng.connect(ctx.destination);n.start();
 }catch(e){}}
-window.__playIntro=function(cb){
- if(playing)return;playing=true;idx=0;afterIntro=cb||null;
+window.__playIntroScenes=function(cb){
+ if(playing)return;playing=true;window.__introPlaying=true;idx=0;afterIntro=cb||null;
  $('intro').classList.add('on');
  var splash=$('splash'),logo=$('splashLogo'),txt=$('splashText'),cred=$('splashCredits');
  splash.classList.add('on');cred.style.display='none';cred.style.opacity=0;
@@ -196,7 +207,59 @@ window.__playIntro=function(cb){
   },3200);
  },3400);
 };
-fetch('assets/intro/logo-ra-labs.jpg.b64').then(function(r){return r.text()}).then(function(t){
+
+/* ===== Abertura idêntica ao vídeo + cutscenes de checkpoint =====
+   Roteiro (arco completo): chegada de carro na chuva procurando o irmão
+   Rafael -> porta aberta -> saguão com lanterna -> bilhete/chave de bronze
+   (Rafael esteve ali) -> fusível na biblioteca -> gerador religa a casa e
+   acorda as criaturas -> chave de prata -> verdade: Rafael trancou a casa
+   por dentro para conter o que despertou -> chave da saída -> porta
+   principal -> fuga de carro, janela acende sozinha (gancho). */
+var VIDEO_PARTS=5,videoUrl=null,videoLoading=null;
+function loadIntroVideo(){
+ if(videoUrl)return Promise.resolve(videoUrl);
+ if(videoLoading)return videoLoading;
+ var parts=[];for(var i=0;i<VIDEO_PARTS;i++)parts.push('assets/intro/abertura.mp4.b64.part0'+i+'?v=4');
+ videoLoading=Promise.all(parts.map(function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.text()})}))
+  .then(function(ts){var bin=atob(ts.join('').trim()),arr=new Uint8Array(bin.length);
+   for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+   videoUrl=URL.createObjectURL(new Blob([arr],{type:'video/mp4'}));return videoUrl});
+ return videoLoading;
+}
+loadIntroVideo().catch(function(){});
+window.__playIntro=function(cb){
+ if(playing)return;
+ loadIntroVideo().then(function(url){
+  if(playing)return;playing=true;window.__introPlaying=true;afterIntro=cb||null;
+  var intro=$('intro'),v=$('introVideo');
+  intro.classList.add('on');$('splash').classList.remove('on');
+  $('introImg').style.opacity=0;$('introSub').style.opacity=0;$('introTitle').style.opacity=0;
+  v.src=url;v.style.display='block';v.currentTime=0;v.muted=false;
+  v.onended=function(){endIntro()};
+  v.onerror=function(){playing=false;window.__introPlaying=false;window.__playIntroScenes(cb)};
+  var pr=v.play();if(pr&&pr.catch)pr.catch(function(){v.muted=true;v.play().catch(function(){playing=false;window.__introPlaying=false;window.__playIntroScenes(cb)})});
+ }).catch(function(){window.__playIntroScenes(cb)});
+};
+var CUTSCENES={
+ bronze:{img:2,tag:'💾 CHECKPOINT — CHAVE DE BRONZE',text:'A chave de bronze. Rafael passou por aqui... e deixou o bilhete para quem viesse atrás dele. Ele sabia que eu viria. O que ele encontrou nesta casa para precisar se trancar aqui dentro?'},
+ fuse:{img:2,tag:'💾 CHECKPOINT — FUSÍVEL',text:'O fusível da biblioteca. Sem energia, a fechadura eletrônica da ala leste não abre. Rafael desligou a casa de propósito... ou algo desligou por ele. Vou religar. Preciso saber a verdade.'},
+ generator:{img:3,tag:'💾 CHECKPOINT — GERADOR LIGADO',dur:18700,text:'O gerador ronca e a mansão acende... e junto com a luz, algo acorda nos corredores. Agora eu entendo: Rafael cortou a energia para manter essas coisas no escuro, dormindo. Eu acabei de acordar a casa inteira.'},
+ silver:{img:3,tag:'💾 CHECKPOINT — CHAVE DE PRATA',text:'A chave de prata, escondida perto do gerador. Rafael planejou cada passo: trancou as portas, escondeu as chaves, e mesmo assim não saiu. A chave da saída está além da porta de prata. Estou chegando, irmão.'},
+ exitkey:{img:1,tag:'💾 CHECKPOINT — CHAVE DA SAÍDA',dur:11000,text:'A chave da saída. E ao lado dela, o nome do Rafael riscado na madeira, com uma data: três dias atrás. Ele chegou até aqui... e voltou para dentro. Por quê? Talvez para me deixar o caminho livre. Não vou desperdiçar isso.'},
+ door:{img:1,tag:'💾 CHECKPOINT — PORTA PRINCIPAL',text:'A porta principal está aberta. O carro está lá fora, na chuva, do jeito que eu deixei. Rafael, se você ainda estiver aí dentro... eu volto com ajuda. Prometo. Agora eu preciso correr.'},
+ escape:{img:0,tag:'🏁 FUGA',dur:20900,title:true,text:'Eu corri para o carro e não olhei para trás. No retrovisor, uma janela da mansão acendeu sozinha... e uma silhueta parou diante dela. Rafael? Ou a casa, esperando o próximo a entrar? Bem-vindo à Mansão Sombria.'}
+};
+window.__cutscene=function(id,cb){
+ var cs=CUTSCENES[id];if(!cs||playing){if(cb)cb();return}
+ playing=true;window.__introPlaying=true;afterIntro=cb||null;
+ var sc={img:scenes[cs.img].img,audio:id,dur:cs.dur||15000,text:cs.text,title:!!cs.title};
+ scenes.splice(0,scenes.length,sc);idx=0;
+ $('intro').classList.add('on');$('splash').classList.remove('on');
+ var tag=$('cpTag');tag.textContent=cs.tag;tag.style.display='block';
+ startMusic();showScene();
+};
+
+fetch('assets/intro/logo-ra-labs.jpg.b64?v=3').then(function(r){return r.text()}).then(function(t){
  var bin=atob(t.trim()),arr=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
  window.__logoUrl=URL.createObjectURL(new Blob([arr],{type:'image/jpeg'}));
  var l=document.getElementById('splashLogo');if(l&&!l.src)l.src=window.__logoUrl;
@@ -205,22 +268,22 @@ document.addEventListener('DOMContentLoaded',function(){
  var skip=$('btnSkip');if(skip){skip.addEventListener('click',endIntro);skip.addEventListener('touchend',function(e){e.preventDefault();endIntro()},{passive:false})}
  var bi=$('btnIntro');if(bi){var go=function(e){e.preventDefault();window.__playIntro(null)};
   bi.addEventListener('click',go);bi.addEventListener('touchend',go,{passive:false})}
- if('speechSynthesis' in window)speechSynthesis.getVoices();
+ 
 });
 })();
 </script>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {SkeletonUtils} from 'three/addons/utils/SkeletonUtils.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
 const $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x030304);scene.fog=new THREE.FogExp2(0x030304,.045);
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0a0e1a);scene.fog=new THREE.FogExp2(0x0d1220,.028);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,120);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
@@ -231,9 +294,9 @@ const woodTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#4a2f1d';g.fillRect(0,0,w
  for(let y=0;y<h;y+=64){g.fillStyle=`hsl(${24+Math.random()*8},42%,${16+Math.random()*7}%)`;g.fillRect(0,y,w,62);
   g.strokeStyle='rgba(0,0,0,.7)';g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();
   for(let i=0;i<26;i++){g.strokeStyle=`rgba(30,16,8,${.12+Math.random()*.2})`;g.beginPath();const yy=y+Math.random()*60;g.moveTo(0,yy);g.bezierCurveTo(w*.3,yy+4,w*.6,yy-4,w,yy);g.stroke()}}},10,10);
-const wallTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#3d3436';g.fillRect(0,0,w,h);
- for(let x=0;x<w;x+=64){g.fillStyle=x%128?'#463a3c':'#383034';g.fillRect(x,0,62,h)}
- g.fillStyle='rgba(201,168,106,.28)';for(let x=32;x<w;x+=64)for(let y=32;y<h;y+=64){g.save();g.translate(x,y);g.rotate(Math.PI/4);g.fillRect(-7,-7,14,14);g.restore()}
+const wallTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#274b4f';g.fillRect(0,0,w,h);
+ for(let x=0;x<w;x+=64){g.fillStyle=x%128?'#2f5a5e':'#224246';g.fillRect(x,0,62,h)}
+ g.fillStyle='rgba(232,197,120,.5)';for(let x=32;x<w;x+=64)for(let y=32;y<h;y+=64){g.save();g.translate(x,y);g.rotate(Math.PI/4);g.fillRect(-7,-7,14,14);g.restore()}
  for(let i=0;i<40;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.25})`;g.beginPath();g.arc(Math.random()*w,Math.random()*h,10+Math.random()*50,0,7);g.fill()}},6,2);
 const rugTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#5b1620';g.fillRect(0,0,w,h);g.strokeStyle='#c9a86a';g.lineWidth=10;g.strokeRect(24,24,w-48,h-48);g.lineWidth=3;g.strokeRect(52,52,w-104,h-104);
  g.fillStyle='rgba(201,168,106,.5)';for(let x=96;x<w;x+=80)for(let y=96;y<h;y+=80){g.save();g.translate(x,y);g.rotate(Math.PI/4);g.fillRect(-14,-14,28,28);g.restore()}});
@@ -249,7 +312,7 @@ const MAT={
  darkWood:new THREE.MeshStandardMaterial({color:0x2e1b10,roughness:.85}),
  brass:new THREE.MeshStandardMaterial({color:0xc9a86a,metalness:.85,roughness:.35}),
  iron:new THREE.MeshStandardMaterial({color:0x2a2d33,metalness:.7,roughness:.5}),
- marble:new THREE.MeshStandardMaterial({color:0x8f8a92,roughness:.35}),
+ marble:new THREE.MeshStandardMaterial({color:0x5a4a52,roughness:.6}),
  cloth:new THREE.MeshStandardMaterial({color:0x5b1620,roughness:1}),
  paper:new THREE.MeshStandardMaterial({color:0xd8c9a3,roughness:1}),
 };
@@ -340,16 +403,59 @@ const flames=[];for(let i=0;i<26;i++){const f=new THREE.Mesh(new THREE.ConeGeome
  new THREE.MeshBasicMaterial({color:new THREE.Color().setHSL(.05+Math.random()*.05,1,.55),transparent:true,opacity:.85}));
  f.position.set(firePos.x-.42,0.45,firePos.z+(Math.random()-.5)*1);scene.add(f);flames.push(f)}
 /* Lustres + luz ambiente fraca + luar nas janelas */
-scene.add(new THREE.AmbientLight(0x2a3038,.55));
-const moon=new THREE.DirectionalLight(0x8fb4ff,.5);moon.position.set(-20,26,-14);scene.add(moon);
+scene.add(new THREE.HemisphereLight(0x8fb4ff,0x3a2418,.85));scene.add(new THREE.AmbientLight(0xffe0b8,.35));
+const moon=new THREE.DirectionalLight(0x9fc2ff,1.1);moon.position.set(-20,26,-14);scene.add(moon);
 function chandelier(tx,ty){const x=wx(tx),z=wz(ty);cyl(x,WALL_H-.35,z,.03,.03,.7,MAT.iron);
  const ring=new THREE.Mesh(new THREE.TorusGeometry(.65,.05,8,24),MAT.brass);ring.rotation.x=Math.PI/2;ring.position.set(x,WALL_H-.75,z);scene.add(ring);
  for(let i=0;i<6;i++){const a=i/6*Math.PI*2,cx=x+Math.cos(a)*.65,cz=z+Math.sin(a)*.65;
   cyl(cx,WALL_H-.58,cz,.035,.045,.3,MAT.paper,8);
   const fl=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),new THREE.MeshBasicMaterial({color:0xffcc77}));
   fl.position.set(cx,WALL_H-.38,cz);scene.add(fl)}
- const l=new THREE.PointLight(0xffbb66,5,10,1.9);l.position.set(x,WALL_H-.7,z);scene.add(l);return l}
+ const l=new THREE.PointLight(0xffbb66,14,13,1.7);l.position.set(x,WALL_H-.7,z);scene.add(l);return l}
 const chandeliers=[chandelier(3,3),chandelier(20,7.5),chandelier(20,16.5),chandelier(12,3)];
+
+/* --- Direção de arte: props estilizados coloridos --- */
+const VELVET=new THREE.MeshStandardMaterial({color:0x7a1f2b,roughness:.95});
+const TEAL=new THREE.MeshStandardMaterial({color:0x1f5f5b,roughness:.95});
+const GOLD=new THREE.MeshStandardMaterial({color:0xd9a94e,metalness:.8,roughness:.3});
+function sofa(tx,ty,rot,mat){const g=new THREE.Group();g.position.set(wx(tx),0,wz(ty));g.rotation.y=rot;scene.add(g);
+ box(0,.45,0,2.3,.55,.95,mat,{parent:g});box(0,.95,-.42,2.3,.85,.22,mat,{parent:g});
+ box(-1.08,.72,0,.28,.75,.95,mat,{parent:g});box(1.08,.72,0,.28,.75,.95,mat,{parent:g});
+ box(-.55,.78,.08,.85,.28,.7,TEAL,{parent:g});box(.55,.78,.08,.85,.28,.7,VELVET,{parent:g});
+ colliders.push({minX:wx(tx)-1.2,maxX:wx(tx)+1.2,minZ:wz(ty)-.6,maxZ:wz(ty)+.6})}
+sofa(5.2,4.6,Math.PI,VELVET);sofa(20,12.8,0,TEAL);sofa(12,4.6,Math.PI,TEAL);
+let lampLights=0;function lamp(tx,ty){const x=wx(tx),z=wz(ty);cyl(x,.75,z,.05,.09,1.5,GOLD,10);
+ const shade=new THREE.Mesh(new THREE.ConeGeometry(.34,.42,14,1,true),
+  new THREE.MeshStandardMaterial({color:0xffd9a0,emissive:0xff9a3c,emissiveIntensity:1.6,side:THREE.DoubleSide}));
+ shade.position.set(x,1.68,z);scene.add(shade);
+ if(lampLights++<3){const l=new THREE.PointLight(0xffb066,9,8,1.8);l.position.set(x,1.65,z);scene.add(l)}}
+lamp(5.6,1.6);lamp(14.6,4.4);lamp(18.4,11);lamp(21.6,14);lamp(33,19);lamp(6,19);
+function plant(tx,ty){const x=wx(tx),z=wz(ty);cyl(x,.32,z,.3,.22,.64,VELVET,12);
+ for(let i=0;i<9;i++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.09,1.05,6),
+  new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(.36,.55,.2+Math.random()*.14),roughness:.9}));
+  leaf.position.set(x+(Math.random()-.5)*.3,.95,z+(Math.random()-.5)*.3);
+  leaf.rotation.set((Math.random()-.5)*.7,0,(Math.random()-.5)*.7);leaf.castShadow=true;scene.add(leaf)}}
+plant(5.6,1.5);plant(16.5,7.5);plant(24,16.5);plant(1.6,15.2);plant(37,11);
+function clockProp(tx,ty){const x=wx(tx),z=wz(ty);
+ box(x,1.25,z,.72,2.5,.4,MAT.darkWood,{collide:true});
+ const face=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.06,24),
+  new THREE.MeshStandardMaterial({color:0xf3e5c3,emissive:0x554422,emissiveIntensity:.35}));
+ face.rotation.x=Math.PI/2;face.position.set(x,2.05,z+.22);scene.add(face);
+ const pend=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),GOLD);
+ pend.position.set(x,.85,z+.22);scene.add(pend)}
+clockProp(6.4,7.6);clockProp(24.5,9.6);
+function curtain(tx,ty,rot){const g=new THREE.Group();g.position.set(wx(tx),0,wz(ty));g.rotation.y=rot;scene.add(g);
+ const win=new THREE.Mesh(new THREE.PlaneGeometry(1.7,2.5),
+  new THREE.MeshStandardMaterial({color:0x9fc2ff,emissive:0x4a6ea8,emissiveIntensity:1.1}));
+ win.position.set(0,1.85,0);g.add(win);
+ box(-1.02,1.8,.06,.5,3.1,.12,VELVET,{parent:g});box(1.02,1.8,.06,.5,3.1,.12,VELVET,{parent:g});
+ box(0,3.28,.06,2.6,.16,.14,GOLD,{parent:g});
+ const shaft=new THREE.Mesh(new THREE.PlaneGeometry(1.7,4.6),
+  new THREE.MeshBasicMaterial({color:0x8fb4ff,transparent:true,opacity:.10,side:THREE.DoubleSide,depthWrite:false}));
+ shaft.position.set(0,1.2,1.9);shaft.rotation.x=1.05;g.add(shaft)}
+curtain(3,.62,0);curtain(12,.62,0);curtain(20,6.62,0);curtain(28,15.62,0);curtain(36,9.62,0);
+painting(12,.55,0,200,'O Irmão');painting(34,6.55,0,330,'A Herdeira');painting(20,15.55,0,45,'O Retorno');
+
 /* Poeira no ar */
 const dustGeo=new THREE.BufferGeometry(),dustN=700,dustPos=new Float32Array(dustN*3);
 for(let i=0;i<dustN;i++){dustPos[i*3]=(Math.random()-.5)*MW*T;dustPos[i*3+1]=Math.random()*WALL_H;dustPos[i*3+2]=(Math.random()-.5)*MH*T}
@@ -373,6 +479,14 @@ function startRain(){if(!AC)return;const len=AC.sampleRate*2,b=AC.createBuffer(1
  const src=AC.createBufferSource();src.buffer=b;src.loop=true;
  const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=900;
  const g=AC.createGain();g.gain.value=.05;src.connect(f);f.connect(g);g.connect(AC.destination);src.start()}
+let musicEl=null,musicVol=.14;
+function startGameMusic(){if(musicEl){musicEl.volume=musicVol;musicEl.play().catch(()=>{});return}
+ fetch('assets/audio/trilha-loop.mp3.b64?v=1').then(r=>r.text()).then(t=>{
+  const bin=atob(t.trim()),arr=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+  musicEl=new Audio(URL.createObjectURL(new Blob([arr],{type:'audio/mpeg'})));
+  musicEl.loop=true;musicEl.volume=musicVol;musicEl.play().catch(()=>{});
+ }).catch(()=>{})}
 function pianoSting(){[110,116.5,220,233].forEach((f,i)=>setTimeout(()=>tone(f,1.8,'triangle',.07),i*130))}
 const sfx={pick:()=>{tone(660,.12);setTimeout(()=>tone(990,.16,'sine',.1),80)},locked:()=>{noiseS(.08,.18,500);tone(90,.15,'square',.08)},
  door:()=>{noiseS(.5,.15,320);tone(70,.55,'sawtooth',.06,-25)},shot:()=>{noiseS(.16,.5,2600);tone(120,.12,'square',.18,-70)},
@@ -435,13 +549,27 @@ async function loadLocalGLB(name){
  return new Promise((res,rej)=>loader.parse(bytes.buffer,'',res,rej))}
 /* Normaliza modelo: escala para altura/largura alvo, centra XZ e apoia no chão (y=baseY) */
 function normalizeModel(obj,{height=null,width=null,baseY=0}={}){
- const wrap=new THREE.Group();wrap.add(obj);scene.add(wrap);
+ const wrap=new THREE.Group();wrap.add(obj);scene.add(wrap);wrap.updateMatrixWorld(true);
+ let skinned=false;obj.traverse(o=>{if(o.isSkinnedMesh)skinned=true});
+ if(skinned&&height){
+  /* BBox de geometria ignora skinning (Sketchfab: escala/rotação nos nós).
+     Medir pelos ossos em world space e escalar o wrap. */
+  const bb=new THREE.Box3(),v=new THREE.Vector3();let bones=0;
+  obj.traverse(o=>{if(o.isBone){o.getWorldPosition(v);bb.expandByPoint(v);bones++}});
+  if(bones>2&&isFinite(bb.min.y)){
+   const size=bb.getSize(new THREE.Vector3());
+   const s=height/Math.max(size.y*1.12,.001); /* +12% p/ cabeça/pés além dos ossos */
+   const c=bb.getCenter(new THREE.Vector3());
+   wrap.scale.setScalar(s);
+   obj.position.x-=c.x;obj.position.z-=c.z;obj.position.y+=baseY/s-bb.min.y+size.y*.06;
+   obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
+   scene.remove(wrap);return wrap}}
  const bb=new THREE.Box3().setFromObject(obj),size=bb.getSize(new THREE.Vector3());
  const s=height?height/Math.max(size.y,.001):width/Math.max(size.x,size.z,.001);
  obj.scale.setScalar(s);
  const bb2=new THREE.Box3().setFromObject(obj),c=bb2.getCenter(new THREE.Vector3());
  obj.position.x-=c.x;obj.position.z-=c.z;obj.position.y+=baseY-bb2.min.y;
- obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+ obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
  scene.remove(wrap);return wrap}
 function capsuleProto(color){const g=new THREE.Group();
  const b=new THREE.Mesh(new THREE.CapsuleGeometry(.36,1.05,6,12),new THREE.MeshStandardMaterial({color}));
@@ -449,12 +577,20 @@ function capsuleProto(color){const g=new THREE.Group();
 async function loadCharacters(){
  try{const p=await loadGLB(GLB.player);
   playerObj=p.scene;playerObj.scale.setScalar(1.02);
-  playerObj.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(playerObj);
+  playerObj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;
+   if(o.material&&o.material.color)o.material.color.setHex(0x2e7f86)}});scene.add(playerObj);
   playerMixer=new THREE.AnimationMixer(playerObj);
   if(p.animations.length){playerAction=playerMixer.clipAction(p.animations[0]);playerAction.play();playerAction.paused=true}
  }catch(e){playerObj=capsuleProto(0x20242e);scene.add(playerObj)}
  try{const z=await loadLocalGLB('zombie');
   enemyProto=normalizeModel(z.scene,{height:1.9});enemyClips=z.animations;
+  enemyProto.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();
+   if(o.material.color)o.material.color.setHex(0x93a37e);
+   o.material.roughness=.95;o.material.metalness=0}});
+  const eyeMat=new THREE.MeshBasicMaterial({color:0xff2222});
+  [-.07,.07].forEach(dx=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.028,8,8),eyeMat);
+   eye.position.set(dx,1.68,.16);enemyProto.add(eye)});
+  
  }catch(e){try{const f=await loadGLB(GLB.enemyFallback);
    enemyProto=normalizeModel(f.scene,{height:1.9});enemyClips=f.animations;
    enemyProto.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color=new THREE.Color(0x39402c)}});
@@ -470,6 +606,11 @@ async function loadProps(){
  const jobs=[
   ['car',g=>{const m=normalizeModel(g.scene,{width:4.6});
     m.position.set(wx(34),0,wz(2.2));m.rotation.y=Math.PI/2+.12;scene.add(m);
+    [-.62,.62].forEach(dx=>{const hl=new THREE.SpotLight(0xffe6b0,60,16,.5,.5,1.4);
+     hl.position.set(wx(34)+dx,.75,wz(2.2)+2.2);hl.target.position.set(wx(34)+dx,.2,wz(2.2)+9);
+     scene.add(hl);scene.add(hl.target);
+     const bulb=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshBasicMaterial({color:0xfff2c0}));
+     bulb.position.copy(hl.position);scene.add(bulb)});
     if(proceduralCar)proceduralCar.visible=false}],
   ['living-room',g=>{const m=normalizeModel(g.scene,{width:5.2});
     m.position.set(wx(23.5),0,wz(12));m.rotation.y=Math.PI/2;scene.add(m);
@@ -554,17 +695,37 @@ function objective(){const p=state.player;let t;
  else t='Objetivo: FUJA!';
  $('objective').textContent=t;$('hpfill').style.width=Math.max(0,p.hp)+'%';
  $('ammo').textContent=`🔫 ${p.ammo} / ${p.reserve}   🌿 ${p.herbs}`}
-function startGame(){try{audio();if(AC&&AC.state==='suspended')AC.resume()}catch(e){}
- state=fresh();state.mode='play';state.started=performance.now();
+function saveCheckpoint(id){try{const p=state.player;
+ localStorage.setItem('mansao-sombria-save',JSON.stringify({v:1,cp:id,keys:p.keys,power:state.power,doors:state.doors,
+ hp:p.hp,ammo:p.ammo,reserve:p.reserve,herbs:p.herbs,fuse:p.fuse,note:p.note,kills:state.kills,shots:state.shots,
+ pos:{x:p.pos.x,z:p.pos.z},ts:Date.now()}))}catch(e){}}
+function checkpoint(id,after){if(state.cps&&state.cps[id]){if(after)after();return}
+ (state.cps=state.cps||{})[id]=true;saveCheckpoint(id);
+ const prev=state.mode;state.mode='cutscene';
+ if(window.__cutscene)window.__cutscene(id,()=>{state.mode=prev==='cutscene'?'play':prev;objective();if(after)after()});
+ else{state.mode=prev;if(after)after()}}
+window.__checkpoint=checkpoint;window.__debug={get enemies(){return enemies},get state(){return state},wx,wz,renderer,scene,camera};
+function startGame(save){try{audio();if(AC&&AC.state==='suspended')AC.resume()}catch(e){}
+ state=fresh();state.mode='play';lookYaw=Math.PI/2;state.started=performance.now();
  for(const c of'DSE')(doors[c]||[]).forEach(d=>{d.open=false;d.angle=0;d.group.rotation.y=0});
  if(doors.generatorLamp)doors.generatorLamp.material.emissive.setHex(0x550000);
  buildItems();if(modelsReady)spawnEnemies();
+ if(save){const p=state.player;p.keys=save.keys||{};state.power=!!save.power;state.doors=save.doors||state.doors;
+  p.hp=save.hp||100;p.ammo=save.ammo??6;p.reserve=save.reserve||0;p.herbs=save.herbs||0;p.fuse=!!save.fuse;p.note=!!save.note;
+  state.kills=save.kills||0;state.shots=save.shots||0;
+  if(save.pos)p.pos.set(save.pos.x,0,save.pos.z);
+  itemMeshes.forEach(it=>{const id=it.def.id;
+   if((id==='bronze'&&p.keys.bronze)||(id==='silver'&&p.keys.silver)||(id==='exitkey'&&p.keys.exitkey)||(id==='fuse'&&(p.fuse||state.power))||(id==='note'&&p.note)){it.taken=true;it.group.visible=false}});
+  for(const c of'DSE')if(state.doors[c])(doors[c]||[]).forEach(d=>{d.open=true;d.angle=1.85;d.group.rotation.y=-1.85});
+  if(state.power){if(doors.generatorLamp)doors.generatorLamp.material.emissive.setHex(0x22ff66);chandeliers.forEach(l=>l.intensity=26)}}
  $('start').classList.add('hidden');$('over').classList.add('hidden');$('win').classList.add('hidden');toggleInv(false);
- objective();startRain();say('A porta se fechou atrás de você. Encontre uma saída.',4200);setTimeout(()=>sfx.thunder(),700)}
-window.__startGame=startGame;window.__gameReady=true;$('loading').textContent='Pronto. Toque para entrar.';if(window.__startQueued){window.__startQueued=false;startGame()}
+ objective();startRain();startGameMusic();say('A porta se fechou atrás de você. Encontre uma saída.',4200);setTimeout(()=>sfx.thunder(),700)}
+window.__startGame=startGame;
+window.__continueGame=()=>{let save=null;try{save=JSON.parse(localStorage.getItem('mansao-sombria-save'))}catch(e){}
+ if(window.__gameReady)startGame(save);else{window.__startQueued=true;window.__pendingSave=save}};window.__gameReady=true;$('loading').textContent='Pronto. Toque para entrar.';if(window.__startQueued){window.__startQueued=false;startGame(window.__pendingSave||null)}
 
 /* ---------- Controles ---------- */
-const input={x:0,y:0},keys={};let lookYaw=0;
+const input={x:0,y:0},keys={};let lookYaw=Math.PI/2;
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
  if(e.key===' '){e.preventDefault();shoot()}if(e.key.toLowerCase()==='e')interact();
  if(e.key.toLowerCase()==='f')toggleLight();if(e.key.toLowerCase()==='i')toggleInv()});
@@ -595,9 +756,9 @@ function interact(){if(state.mode!=='play')return;const p=state.player,it=neares
  if(it){it.taken=true;it.group.visible=false;sfx.pick();const d=it.def;
   if(d.id==='ammo'){p.reserve+=d.amount||6;say(`Munição (+${d.amount||6}) guardada.`)}
   else if(d.id==='herb'){p.herbs++;say('Erva medicinal guardada. Use pela MOCHILA.')}
-  else if(d.id==='fuse'){p.fuse=true;say('Fusível pego. Leve-o ao gerador no leste.')}
+  else if(d.id==='fuse'){p.fuse=true;say('Fusível pego. Leve-o ao gerador no leste.');checkpoint('fuse')}
   else if(d.id==='note'){p.note=true;say(d.text,5200)}
-  else{p.keys[d.id]=true;say(`Você pegou: ${d.name}.`)}
+  else{p.keys[d.id]=true;say(`Você pegou: ${d.name}.`);checkpoint(d.id==='bronze'?'bronze':d.id==='silver'?'silver':'exitkey')}
   objective();return}
  if(nearDoor('D')){if(p.keys.bronze){openDoors('D');say('A chave de bronze gira. Portas de bronze abertas.')}else{sfx.locked();say('Trancada. Precisa da Chave de Bronze.')}objective();return}
  if(nearDoor('S')){if(!state.power){sfx.locked();say('Fechadura eletrônica sem energia. Ligue o gerador.')}
@@ -607,9 +768,9 @@ function interact(){if(state.mode!=='play')return;const p=state.player,it=neares
  if(p.pos.distanceTo(gp)<2.6){if(state.power)say('O gerador ronca. A mansão tem energia.');
   else if(p.fuse){p.fuse=false;state.power=true;sfx.power();
    if(doors.generatorLamp)doors.generatorLamp.material.emissive.setHex(0x22ff66);
-   chandeliers.forEach(l=>l.intensity=11);say('Você instala o fusível. Luzes acendem — e algo acorda nos corredores...',4800)}
+   chandeliers.forEach(l=>l.intensity=11);say('Você instala o fusível. Luzes acendem — e algo acorda nos corredores...',4800);checkpoint('generator')}
   else{sfx.locked();say('Gerador desligado. Falta um fusível.')}objective();return}
- if(nearDoor('E')){if(p.keys.exitkey){openDoors('E');say('Porta principal destrancada. FUJA para o leste!',4200)}
+ if(nearDoor('E')){if(p.keys.exitkey){openDoors('E');say('Porta principal destrancada. FUJA para o leste!',4200);checkpoint('door')}
   else{sfx.locked();say('Porta principal trancada. Precisa da Chave da Saída.')}objective();return}
  say('Nada para usar aqui.')}
 const ray=new THREE.Raycaster();
@@ -694,12 +855,18 @@ function update(dt){const t=state.time+=dt;
    $('damage').style.opacity=1;setTimeout(()=>$('damage').style.opacity=0,180);
    if(navigator.vibrate)navigator.vibrate(90);objective();
    if(p.hp<=0){p.hp=0;state.mode='over';$('over').classList.remove('hidden');tone(55,1.6,'sawtooth',.18,-25)}}}
+ {let nd=99;for(const e of enemies){if(!e.dead)nd=Math.min(nd,Math.hypot(p.pos.x-e.obj.position.x,p.pos.z-e.obj.position.z))}
+ const target=nd<4?.36:nd<8?.26:nd<13?.19:.14;musicVol+=(target-musicVol)*Math.min(1,dt*1.5);
+ if(musicEl)musicEl.volume=musicVol;
+ if(nd<6){heart-=dt*.6}}
  if(p.hp<35&&p.hp>0){heart-=dt;if(heart<=0){tone(58,.14,'sine',.22);setTimeout(()=>tone(52,.12,'sine',.16),170);heart=.95}}
  thunderT-=dt;if(thunderT<=0){sfx.thunder();if(Math.random()<.5)pianoSting();thunderT=16+Math.random()*18}
- if(state.doors.E&&p.pos.x>wx(36.5)){state.mode='win';
+ if(state.doors.E&&p.pos.x>wx(36.5)&&state.mode==='play'){state.mode='cutscene';
   const secs=Math.round((performance.now()-state.started)/1000);
-  $('winText').textContent=`Você escapou em ${Math.floor(secs/60)}min ${secs%60}s, derrotou ${state.kills} criatura(s) e disparou ${state.shots} vez(es). Atrás de você, uma janela acende sozinha...`;
-  $('win').classList.remove('hidden');sfx.power()}}
+  const showWin=()=>{state.mode='win';try{localStorage.removeItem('mansao-sombria-save')}catch(e){}
+   $('winText').textContent=`Você escapou em ${Math.floor(secs/60)}min ${secs%60}s, derrotou ${state.kills} criatura(s) e disparou ${state.shots} vez(es). Atrás de você, uma janela acende sozinha...`;
+   $('win').classList.remove('hidden');sfx.power()};
+  if(window.__cutscene)window.__cutscene('escape',showWin);else showWin()}}
 let fpsAcc=0,fpsN=0,fpsT=0;
 function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;update(dt);updateBlood(dt);
  /* qualidade adaptativa p/ celular */ fpsAcc+=dt;fpsN++;fpsT+=dt;
