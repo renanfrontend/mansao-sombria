@@ -33,6 +33,15 @@
 .use{border:1px solid #c9a86a;background:#241414;color:#f3e5c3;border-radius:6px;padding:7px 12px;font-family:Georgia,serif}
 #damage{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle,transparent 45%,rgba(180,0,0,.65));opacity:0;transition:opacity .15s}
 #loading{font-size:14px;color:#cbb98f;margin-top:10px}
+#intro{position:fixed;inset:0;z-index:20;background:#000;display:none;overflow:hidden}
+#intro.on{display:block}
+#introImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease;animation:kenburns 14s ease forwards}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.14)}}
+#introShade{position:absolute;inset:0;background:radial-gradient(circle,transparent 40%,rgba(0,0,0,.75));pointer-events:none}
+#introSub{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);width:min(92vw,720px);text-align:center;font-size:clamp(17px,4.4vw,24px);line-height:1.5;color:#f3e9d2;text-shadow:0 2px 10px #000,0 0 22px #000;opacity:0;transition:opacity .6s}
+#introTitle{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(38px,11vw,84px);letter-spacing:.16em;color:#e6d7b8;text-shadow:0 0 34px #7a1010;opacity:0;transition:opacity 1.4s;padding:20px}
+#btnSkip{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:21;padding:12px 22px;border:1px solid #c9a86a;background:rgba(10,6,6,.78);color:#f3e5c3;font:700 14px Georgia,serif;letter-spacing:.12em;border-radius:4px;cursor:pointer;touch-action:manipulation}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -53,8 +62,10 @@
  <div class="small">Survival horror 3D para celular</div><h1>MANSÃO<br>SOMBRIA 3D</h1>
  <p>Você acordou no saguão de uma mansão abandonada. A porta principal está trancada, algo se arrasta nos corredores e sua única luz é uma lanterna fraca.</p>
  <p><b>Celular:</b> joystick anda • arraste na tela para olhar • botões para interagir, atirar, lanterna e mochila.<br><b>PC:</b> WASD + mouse (arrastar), E, Espaço, F, I.</p>
- <button class="play" id="btnStart">ENTRAR NA MANSÃO</button><div id="loading">Carregando modelos 3D…</div>
+ <button class="play" id="btnStart">ENTRAR NA MANSÃO</button><button class="play" id="btnIntro" style="background:#0d0d14">▶ ASSISTIR ABERTURA</button><div id="loading">Carregando modelos 3D…</div>
 </div>
+
+<div id="intro"><img id="introImg" alt=""><div id="introShade"></div><div id="introTitle">MANSÃO<br>SOMBRIA</div><div id="introSub"></div><button id="btnSkip">PULAR ≫</button></div>
 <div class="screen hidden" id="over"><h2>VOCÊ MORREU</h2><p>A mansão guardou mais um segredo.</p><button class="play" data-restart>TENTAR NOVAMENTE</button></div>
 <div class="screen hidden" id="win"><h1>VOCÊ ESCAPOU</h1><p id="winText"></p><button class="play" data-restart>JOGAR NOVAMENTE</button></div>
 <div id="inv" class="hidden"><div id="invCard"><h3 style="letter-spacing:.15em">MOCHILA</h3><div id="invList"></div><button class="play" id="btnCloseInv" style="width:100%">FECHAR</button></div></div>
@@ -62,6 +73,7 @@
 <script>
 window.__gameReady=false;window.__startQueued=false;
 function __tryStart(e){if(e)e.preventDefault();
+ if(!window.__introSeen&&window.__playIntro){window.__playIntro(function(){__tryStart()});return}
  if(window.__startGame){window.__startGame();return}
  window.__startQueued=true;
  var b=document.getElementById('btnStart'),l=document.getElementById('loading');
@@ -75,6 +87,87 @@ document.addEventListener('DOMContentLoaded',function(){
  document.querySelectorAll('[data-restart]').forEach(function(b){
   b.addEventListener('click',__tryStart);b.addEventListener('touchend',__tryStart,{passive:false});});
 });
+</script>
+
+<script>
+(function(){
+var scenes=[
+ {img:'assets/intro/cena1-estrada.jpg',dur:12000,text:'Três dias. Foi o tempo que meu irmão Rafael passou desaparecido, desde que voltou à mansão da nossa família para vender a casa. Ninguém acreditou quando eu disse que algo estava errado. Então, numa noite de chuva, eu peguei o carro e dirigi até lá sozinho.'},
+ {img:'assets/intro/cena2-porta.jpg',dur:11000,text:'A mansão estava exatamente como nas minhas lembranças de infância... só que morta. E a porta da frente... estava aberta. Rafael nunca deixaria a porta aberta.'},
+ {img:'assets/intro/cena3-saguao.jpg',dur:11000,text:'Com a lanterna na mão, eu entrei chamando o nome dele. Ninguém respondeu. Só o som da chuva, e algo se arrastando lá dentro, no escuro.'},
+ {img:'assets/intro/cena4-criatura.jpg',dur:8000,text:'Se você está ouvindo isso... é porque eu ainda não saí de lá.'},
+ {img:'assets/intro/cena1-estrada.jpg',dur:4500,title:true,text:'Bem-vindo à Mansão Sombria.'}
+];
+var idx=0,timer=null,playing=false,afterIntro=null,audioCtx=null,musicNodes=[];
+scenes.forEach(function(sc){fetch(sc.img+'.b64').then(function(r){return r.text()}).then(function(t){
+ var bin=atob(t.trim()),arr=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+ sc.url=URL.createObjectURL(new Blob([arr],{type:'image/jpeg'}))}).catch(function(){sc.url=sc.img})});
+function $(id){return document.getElementById(id)}
+function startMusic(){try{
+ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+ var ctx=audioCtx;if(ctx.state==='suspended')ctx.resume();
+ var master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination);musicNodes.push(master);
+ // chuva (ruído filtrado)
+ var len=ctx.sampleRate*2,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+ for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
+ var noise=ctx.createBufferSource();noise.buffer=buf;noise.loop=true;
+ var nf=ctx.createBiquadFilter();nf.type='lowpass';nf.frequency.value=900;
+ var ng=ctx.createGain();ng.gain.value=.05;noise.connect(nf);nf.connect(ng);ng.connect(master);noise.start();musicNodes.push(noise);
+ // drone grave
+ [55,58.27,110].forEach(function(f){var o=ctx.createOscillator();o.type='sine';o.frequency.value=f;
+  var g=ctx.createGain();g.gain.value=.035;o.connect(g);g.connect(master);o.start();musicNodes.push(o)});
+ // piano de terror espaçado
+ var notes=[220,261.63,196,174.61,164.81,146.83];
+ window.__introPiano=setInterval(function(){if(!playing)return;
+  var o=ctx.createOscillator();o.type='triangle';o.frequency.value=notes[Math.floor(Math.random()*notes.length)];
+  var g=ctx.createGain();g.gain.setValueAtTime(.12,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+2.8);
+  o.connect(g);g.connect(master);o.start();o.stop(ctx.currentTime+3)},3400);
+}catch(e){}}
+function stopMusic(){clearInterval(window.__introPiano);musicNodes.forEach(function(n){try{n.stop?n.stop():n.disconnect()}catch(e){}});musicNodes=[]}
+function speak(text,done){
+ var called=false;function finish(){if(!called){called=true;done()}}
+ try{
+  if(!('speechSynthesis' in window)){setTimeout(finish,scenes[idx].dur);return}
+  speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';u.rate=.92;u.pitch=.75;
+  var vs=speechSynthesis.getVoices().filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf('pt')===0});
+  if(vs.length)u.voice=vs[0];
+  u.onend=finish;u.onerror=function(){setTimeout(finish,1200)};
+  speechSynthesis.speak(u);
+  setTimeout(finish,scenes[idx].dur+6000); // trava de segurança
+ }catch(e){setTimeout(finish,scenes[idx].dur)}
+}
+function showScene(){
+ if(!playing)return;
+ if(idx>=scenes.length){endIntro();return}
+ var sc=scenes[idx],img=$('introImg'),sub=$('introSub'),title=$('introTitle');
+ img.style.opacity=0;sub.style.opacity=0;
+ setTimeout(function(){if(!playing)return;
+  img.src=sc.url||sc.img;img.style.animation='none';void img.offsetWidth;img.style.animation='';
+  img.style.opacity=sc.title?.35:1;
+  title.style.opacity=sc.title?1:0;
+  sub.textContent=sc.text;sub.style.opacity=1;
+ },650);
+ speak(sc.text,function(){idx++;showScene()});
+}
+function endIntro(){
+ if(!playing)return;playing=false;clearTimeout(timer);
+ try{speechSynthesis.cancel()}catch(e){}
+ stopMusic();$('intro').classList.remove('on');
+ window.__introSeen=true;
+ var cb=afterIntro;afterIntro=null;if(cb)cb();
+}
+window.__playIntro=function(cb){
+ if(playing)return;playing=true;idx=0;afterIntro=cb||null;
+ $('intro').classList.add('on');startMusic();showScene();
+};
+document.addEventListener('DOMContentLoaded',function(){
+ var skip=$('btnSkip');if(skip){skip.addEventListener('click',endIntro);skip.addEventListener('touchend',function(e){e.preventDefault();endIntro()},{passive:false})}
+ var bi=$('btnIntro');if(bi){var go=function(e){e.preventDefault();window.__playIntro(null)};
+  bi.addEventListener('click',go);bi.addEventListener('touchend',go,{passive:false})}
+ if('speechSynthesis' in window)speechSynthesis.getVoices();
+});
+})();
 </script>
 <script type="module">
 import * as THREE from 'three';
