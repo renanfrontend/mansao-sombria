@@ -1,4 +1,7 @@
 {
+ "buildCommand": "bash scripts/decode-binarios.sh",
+ "installCommand": "echo sem-install",
+ "outputDirectory": ".",
  "cleanUrls": true,
  "headers": [
   {
