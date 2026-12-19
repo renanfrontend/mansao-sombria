@@ -10,7 +10,7 @@ test('blend correndo = run total',()=>{assert.equal(blend(4.3).run,1)});
 test('blend contínuo sem saltos',()=>{let prev=blend(0);for(let s=.1;s<=4.5;s+=.1){const b=blend(s);
  for(const k in b)assert.ok(Math.abs(b[k]-prev[k])<.25,`${k} saltou em ${s}`);prev=b}});
 test('stride: timeScale walk/run casados com velocidade',()=>{
- assert.ok(Math.abs(clamp(2.2/1.35,.5,1.9)-1.63)<.01);
+ assert.ok(Math.abs(clamp(2.2/1.35,.45,2.2)-1.63)<.01);
  assert.ok(Math.abs(clamp(4.3/2.6,.7,1.9)-1.65)<.01)});
 test('cofre aceita só 0315 no código',()=>{assert.match(src,/code==='0315'/);assert.doesNotMatch(src,/code==='1234'/)});
 test('finais: B exige 4 docs, C exige 0 tiros',()=>{
@@ -99,11 +99,36 @@ test('movimento: pés no chão, sem levitar/deslizar',()=>{
  // ciclo walk 1.2s a 2.2m/s com timeScale 1.63 = 1.62m/ciclo (passada realista)
  assert.ok(Math.abs(2.2*1.2/(2.2/1.35)-1.62)<.01)});
 test('colisão: cápsula maior, câmera não atravessa parede, near plane',()=>{
- assert.match(src,/collides\(nx,p\.pos\.z,\.42\)/);
- assert.match(src,/collides\(x,z,\.28\)/);
- assert.match(src,/collides\(camera\.position\.x,camera\.position\.z,\.24\)/);
+ assert.match(src,/moveCircle\(p\.pos,p\.vel\.x\*dt,p\.vel\.z\*dt,\.34\)/);
+ assert.match(src,/collides\(x,z,\.22\)/);
+ assert.match(src,/collides\(camera\.position\.x,camera\.position\.z,\.2\)/);
  assert.match(src,/PerspectiveCamera\(62,innerWidth\/innerHeight,\.12,700\)/)});
 test('luzes: lustres reais, abajures e postes na entrada',()=>{
  assert.match(src,/gateLamps/);assert.match(src,/lampLights/);
  assert.match(src,/PointLight\(0xffa64d/);assert.match(src,/MOBILE\?21:24/);
  assert.match(src,/toneMappingExposure=IN\.visible\?\(P\.light\?1\.56:1\.36\):1\.4/)});
+
+test('locomoção: colisão circular precisa, desliza e não trava entre mesa e parede',()=>{
+ assert.match(src,/function circleBox/);assert.match(src,/function moveCircle/);
+ assert.match(src,/moveCircle\(p\.pos,p\.vel\.x\*dt,p\.vel\.z\*dt,\.34\)/);
+ assert.match(src,/p\.realSpeed=dt>0\?Math\.hypot/);
+ // simulação da mesma matemática: círculo vs AABB (mesa) + parede
+ const clamp2=(v,a,b)=>v<a?a:v>b?b:v;
+ const boxes=[{minX:-1,maxX:1,minZ:-.5,maxZ:.5},{minX:-3,maxX:3,minZ:1.6,maxZ:3}]; // mesa + parede
+ const hit=(x,z,r)=>boxes.some(c=>{const cx=clamp2(x,c.minX,c.maxX),cz=clamp2(z,c.minZ,c.maxZ);return (x-cx)**2+(z-cz)**2<r*r});
+ const move=(pos,dx,dz,r)=>{const st=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.07));
+  for(let i=0;i<st;i++){if(!hit(pos.x+dx/st,pos.z,r))pos.x+=dx/st;if(!hit(pos.x,pos.z+dz/st,r))pos.z+=dz/st}return pos};
+ // diagonal contra a mesa: desliza em x, não penetra, não trava
+ let pos={x:-1.6,z:-.2};for(let i=0;i<120;i++)move(pos,2.2/60,1.2/60,.34);
+ assert.ok(pos.x>1.2,'deslizou ao redor da mesa: '+pos.x);assert.ok(!hit(pos.x,pos.z,.34),'sem penetração');
+ // canto mesa+parede (vão de 1.1m): atravessa deslizando, sem ficar preso
+ pos={x:-2,z:1.05};for(let i=0;i<180;i++)move(pos,2.2/60,.3/60,.34);
+ assert.ok(pos.x>1.5,'passou pelo vão: '+pos.x);assert.ok(!hit(pos.x,pos.z,.34));
+ // passo grande (FPS baixo) não tunela a mesa
+ pos={x:-1.5,z:0};move(pos,1.4,0,.34);assert.ok(pos.x<-1.2&&!hit(pos.x,pos.z,.34),'sem tunelar: '+pos.x)});
+test('locomoção: stride calibrado por protagonista e velocidade real na animação',()=>{
+ for(const k of['walkG:1.05,runG:2.0','walkG:1.35,runG:2.6','walkG:1.3,runG:2.6'])assert.ok(src.includes(k),k);
+ assert.match(src,/const s=p\.realSpeed!=null\?p\.realSpeed:p\.speed/);
+ // patinação: timeScale*groundSpeed ≈ velocidade real (erro <2%)
+ for(const [g,v] of [[1.05,2.2],[2.0,4.3],[1.35,2.2],[2.6,4.3]]){
+  const ts=clamp(v/g,.45,2.3);assert.ok(Math.abs(ts*g-v)/v<.02)}});
