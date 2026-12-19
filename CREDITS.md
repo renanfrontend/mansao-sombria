@@ -1,35 +1,31 @@
 # Créditos e licenças
 
-## Modelos 3D do Sketchfab (versão web, em `assets/models/`)
-Baixados do Sketchfab e otimizados para celular com gltf-transform
-(compressão meshopt onde aplicável, texturas WebP redimensionadas e
-simplificação de malha). Embutidos como `.glb.b64` (base64) e
-decodificados no navegador.
+Todos os modelos foram otimizados para celular com **gltf-transform** (meshopt, texturas WebP ≤1024, sem simplificar personagens).
 
-- **Realistic Zombie Hitman** — Jungle Jim — CC BY
-  (inimigos; 124 MB → 7,7 MB)
-- **Destroyed car** — arthur (@Arthur_mf) — CC BY
-  (carro destruído na garagem/saída; 29 MB → 274 KB)
-- **Haunted House** — Amy (@uouoamy) — CC BY
-  (maquete na biblioteca; 3,1 MB → 286 KB)
-- **Abandoned Mansion** — uday (@udayjeet) — Free Standard
-  (maquete no saguão; 58 MB → 1,7 MB)
-- **Living room - Furniture, Chairs, Sofa and Props** — Dr. Props
-  (@marinojofre99) — CC BY (sala de estar; 113 MB → 778 KB)
+## Sketchfab (em `assets/models/`)
+- **Realistic Zombie Hitman** — Jungle Jim — CC BY 4.0 (inimigos; material convertido para metal-roughness para exibir as cores reais)
+- **Destroyed car** — arthur (@Arthur_mf) — CC BY 4.0 (carro destruído na garagem)
+- **Haunted House** — Amy (@uouoamy) — CC BY 4.0 (maquete na biblioteca)
+- **Abandoned Mansion** — uday (@udayjeet) — Free Standard (fachada no exterior, menu e cinemáticas)
+- **Living room - Furniture, Chairs, Sofa and Props** — Dr. Props (@marinojofre99) — CC BY 4.0 (sala de estar)
+- **Ferrari 458 Italia** — vicent091036 — obtido nos exemplos do three.js (carro do protagonista); consulte a licença do autor no Sketchfab antes de uso comercial
 
-Licença CC BY: https://creativecommons.org/licenses/by/4.0/
-Atribuição aos autores acima, conforme exigido. Modelos modificados
-(otimização/redimensionamento) a partir dos originais do Sketchfab.
+## Khronos glTF Sample Assets (github.com/KhronosGroup/glTF-Sample-Assets)
+- **Lantern** — sbtron, Frank Galligan — CC0
+- **ChairDamaskPurplegold** — Eric Chadwick — CC BY 4.0
+- **SheenWoodLeatherSofa** — Eric Chadwick (CC BY 4.0), Fran Calvente (CC0)
+- **GlassHurricaneCandleHolder** — Eric Chadwick — CC BY 4.0
+- **Corset** — Microsoft — CC0
+- **ScatteringSkull** — Vladimir Petkovic — CC0
+- **AntiqueCamera** — Maximillan Kamps — CC0
 
-## Outros modelos 3D
-- **CesiumMan** (personagem jogável, animado) — Khronos glTF Sample Models
-  (https://github.com/KhronosGroup/glTF-Sample-Models), carregado em
-  tempo de execução. **RiggedFigure** (mesma fonte) é o reserva dos
-  inimigos se o zumbi falhar ao carregar.
-  Consulte a licença de cada modelo no repositório oficial antes de
-  uso comercial.
+## Personagens Mixamo (via exemplos do three.js, github.com/mrdoob/three.js)
+- **Soldier** (protagonista) e **X Bot** (manequins) — Adobe Mixamo; uso conforme os termos do Mixamo.
 
-## Código e assets procedurais
-Cenário, texturas (madeira, papel de parede, tapete, quadros, sangue),
-móveis/carros procedurais de reserva e todos os sons são gerados por
-código neste projeto (canvas/WebAudio). Licença MIT para o código.
+## Texturas (`assets/tex/`)
+Madeira, tijolo, mármore xadrez, grama, lua, fumaça e sombra do carro: exemplos do three.js (licenças no repositório mrdoob/three.js), convertidas para WebP.
+
+Licença CC BY 4.0: https://creativecommons.org/licenses/by/4.0/ — atribuição aos autores acima, conforme exigido. Modelos modificados (otimização) a partir dos originais.
+
+## Código, áudio sintetizado e narração
+Cenário procedural, papel de parede, quadros, sangue, sons sintetizados (WebAudio) e código: licença MIT. Narração e trilha: produção RA Labs.

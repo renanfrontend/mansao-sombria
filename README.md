@@ -1,34 +1,32 @@
 # Mansão Sombria — Survival Horror 3D
 
-Jogo de terror survival-horror jogável no **celular e no PC**, direto no navegador.
-Explore uma mansão escura em 3D com lanterna, personagem e criaturas animadas
-(modelos GLB reais), carro na garagem, sangue, chuva, trovões e sons sintetizados.
-Encontre chaves, ligue o gerador, gerencie munição e ervas — e fuja.
+Survival horror jogável no **celular e no PC**, direto no navegador: **https://mansao-sombria.vercel.app**
+Você chega de carro na chuva procurando seu irmão Rafael, entra na mansão e precisa sair viva(o) — e entender o que a casa esconde.
 
-## Jogar
-- **Produção (Vercel):** após conectar o repositório na Vercel, o deploy é automático.
-- **Local:** `python3 -m http.server 8000` e abra `http://localhost:8000`
-  (versão 3D na raiz; versão 2D leve em `/2d.html`).
+Referências de design (só o espírito, nenhum asset/marca): **Silent Hill** (névoa, rádio estático, vulto), **Resident Evil** (itens, portas, cofre, mapa, saves), **Max Payne** (noir, narração, câmera lenta) e **Alone in the Dark** (mansão, ocultismo, câmera fixa).
+
+## Destaques
+- **Personagens GLB reais e animados**: protagonista (Soldier) com blend Idle/Walk/Run, mira/recuo/dor/morte procedurais (IK de braço); zumbi realista (Sketchfab) com perseguição, ataque e queda; **manequins** que só andam quando você não está olhando.
+- **Cenário real**: 13 cômodos (saguão, biblioteca, escritório, garagem, cozinha, porão, quartos…), pisos e paredes PBR (madeira, mármore, tijolo), móveis GLB (Khronos/Sketchfab) com colisão, portas animadas, janelas com chuva e luar, lareira, lustres, velas, poeira, feixe volumétrico da lanterna.
+- **Carros**: Ferrari do protagonista na chegada e na fuga (faróis, reflexos, rodas girando) e carro destruído na garagem com farol morrendo.
+- **Abertura**: logo RA Labs → abertura narrada (mesmas imagens) → **cinemática 3D em tempo real**: chegada de carro na chuva, a mansão real ao fundo, caminhada até a porta e transição direta para o gameplay. O menu inicial também mostra a mansão ao vivo.
+- **Imersão**: áudio posicional (HRTF), passos por superfície, rangidos, sussurros, **rádio estático** que chia perto de inimigos, trilha dinâmica por tensão com *ducking* sob a narração, uma única voz por vez.
+- **Gameplay**: laser + auto-mira, recarga animada, dano localizado (cabeça/tronco/pernas), IA com patrulha → ouvir tiro/corrida → flanquear (pathfinding em grade), cofre com combinação, 6 documentos, mapa, câmera lenta, **3 finais**.
+- **Câmeras** (V): 3ª pessoa (ombro) → 1ª pessoa → clássica fixa por cômodo.
+- **Performance**: qualidade adaptativa por FPS (pixel ratio, bloom, sombras, feixe), meshopt + WebP ≤1024, paredes/livros instanciados, ~15 MB de assets.
 
 ## Controles
-- **Celular:** joystick para andar, arraste na tela para olhar, botões
-  PEGAR/USAR, ATIRAR, LANTERNA e MOCHILA.
-- **PC:** WASD/setas, arrastar o mouse para olhar, **E** interagir,
-  **Espaço** atirar, **F** lanterna, **I** mochila.
+- **Celular**: joystick (empurre até a borda para correr), arraste para olhar, PEGAR/USAR, ATIRAR (segure para mirar), LANTERNA, MOCHILA + atalhos ⏱ câmera lenta, ↺ 180°, ⟳ recarregar, 🗺 mapa, 🎥 câmera.
+- **PC**: WASD + Shift, arrastar o mouse, clique/Espaço atira, botão direito mira, E usar, R recarregar, F lanterna, V câmera, M mapa, I mochila, Q 180°, B câmera lenta.
 
-## Objetivo
-1. Chave de Bronze no quarto oeste → abra a biblioteca e pegue o **fusível**.
-2. Instale o fusível no **gerador** (leste) para ligar a energia.
-3. Pegue a **Chave de Prata** perto do gerador.
-4. Abra a porta de prata, pegue a **Chave da Saída** e fuja pela porta principal.
+## Estrutura
+- `index.html` — HUD, menus, abertura narrada e cutscenes (uma voz, ducking).
+- `js/game.js` — motor (Three.js r160): render/pós, planta, props, exterior, personagens, IA, áudio, câmeras, cinemáticas. `?test` para automação (`window.__dbg`).
+- `assets/models` (GLB meshopt), `assets/tex` (WebP), `assets/audio`, `assets/intro`.
+- `unity/MansaoSombria` — versão Unity/C# sincronizada (mesma planta, IA, puzzles e GLB via glTFast). Veja o README de lá.
+- `2d.html` — versão leve 2D.
 
-## Tecnologia
-- **Web 3D:** Three.js + modelos GLB animados (Khronos glTF Sample Models),
-  texturas procedurais em canvas, iluminação dinâmica com sombras, lanterna
-  com flicker, partículas de sangue e poeira, áudio 100% sintetizado
-  (WebAudio: chuva, trovão, piano de terror, tiros, gemidos, coração).
-  Qualidade adaptativa para celular (pixel ratio/sombras conforme FPS).
-- **Unity/C#:** projeto completo em `unity/MansaoSombria` (ver README de lá),
-  com cena gerada por código e instruções para importar GLB do Sketchfab.
+## Rodar local
+`python3 -m http.server 8000` e abra `http://localhost:8000`.
 
-Créditos e licenças em [CREDITS.md](CREDITS.md). Licença MIT.
+Créditos e licenças em [CREDITS.md](CREDITS.md). Código sob licença MIT.
