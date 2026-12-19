@@ -347,7 +347,7 @@ function setWorld(w){const out=w==='out';IN.visible=!out;OUT.visible=out;scene.f
 /* ================= Carregamento GLB (meshopt + webp, ver CREDITS.md) ================= */
 const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
 const G={},load=n=>G[n]||(G[n]=loader.loadAsync('assets/models/'+n+'.glb'));
-let loaded=0;const TOTAL=15;const prog=()=>{loaded++;const l=$('loading');if(l&&!window.__gameReady)l.textContent='Carregando modelos 3D… '+Math.round(loaded/TOTAL*100)+'%'};
+let loaded=0;const TOTAL=24;const prog=()=>{loaded++;const l=$('loading');if(l&&!window.__gameReady)l.textContent='Carregando modelos 3D… '+Math.round(loaded/TOTAL*100)+'%'};
 function envify(o,k){o.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;[].concat(m.material).forEach(x=>{if(x&&'envMapIntensity'in x)x.envMapIntensity=k})}})}
 function fit(src,{h,w,clone=true}={}){const o=clone?src.clone(true):src;const b=new THREE.Box3().setFromObject(o),s=b.getSize(new V3());
  o.scale.multiplyScalar(h?h/s.y:w/Math.max(s.x,s.z));const b2=new THREE.Box3().setFromObject(o),c=b2.getCenter(new V3());
@@ -368,14 +368,15 @@ load('ferrari').then(gl=>{prog();CAR=fit(gl.scene,{w:4.5,clone:false});envify(CA
  carSpot.position.set(0,.75,-2.2);carSpot.target.position.set(0,-.4,-18);CAR.add(carSpot,carSpot.target);setCar(EX.car.x,EX.car.z,0,0,0)}).catch(()=>{});
 function setCar(x,z,rot,v,dt){if(!CAR)return;CAR.position.set(x,0,z);CAR.rotation.y=rot;carWheels.forEach(w=>w.rotation.x-=v*(dt||0)/.34)}
 const P={pos:new V3(wx(2.4),0,wz(3)),yaw:PI/2,hp:100,ammo:6,reserve:0,herbs:0,pills:0,keys:{},docs:{},fuse:false,light:true,cool:0,reload:0,aimT:0,aimW:0,hurt:0,dead:0,stepT:0,speed:0,recoil:0,model:null};
-let ZP=null,MP=null,ghost=null,enemies=[],gun=null,vgun=null,camMode=0;
-const READY=Promise.all([READY0,load('soldier'),load('zombie'),load('xbot')]).then(([,s,z,x])=>{prog();prog();prog();
- const w=rig(s,1.8,PI);P.model=w;IN.add(w);P.mixer=new THREE.AnimationMixer(w);
+let ZP=null,ZPS=[],MP=null,ghost=null,enemies=[],gun=null,vgun=null,camMode=0;
+const READY=Promise.all([READY0,load('protagonist').then(g=>({g,turn:0})).catch(()=>load('soldier').then(g=>({g,turn:PI}))),load('zombie'),load('xbot'),load('zombie2').catch(()=>null),load('zombie3').catch(()=>null)]).then(([,sg,z,x,z2,z3])=>{prog();prog();prog();prog();prog();const s=sg.g;
+ const w=rig(s,1.8,sg.turn);P.model=w;IN.add(w);P.mixer=new THREE.AnimationMixer(w);
  const A=n=>{const c=s.animations.find(a=>a.name===n);if(!c)return null;const a=P.mixer.clipAction(c);a.play();a.setEffectiveWeight(n==='Idle'?1:0);return{a,w:n==='Idle'?1:0}};
  P.anims={idle:A('Idle'),walk:A('Walk'),run:A('Run')};
  const B=n=>w.getObjectByName('mixamorig'+n);P.b={rA:B('RightArm'),rF:B('RightForeArm'),rH:B('RightHand'),lA:B('LeftArm'),lF:B('LeftForeArm'),lH:B('LeftHand'),sp:B('Spine1')};
  gun=makeGun();IN.add(gun);vgun=makeGun(1.7);bx(0,-.09,-.03,.07,.08,.09,std({color:0xa8775a,roughness:.6,envMapIntensity:1.2}),vgun,false);bx(0,-.1,-.2,.11,.12,.3,std({color:0x1d2228,roughness:.9,envMapIntensity:1.2}),vgun,false);vgun.position.set(.19,-.2,-.42);vgun.rotation.y=PI;vgun.visible=false;camera.add(vgun);
  ZP={gl:z,proto:rig(z,1.85)};ZP.proto.traverse(m=>{if(m.isMesh)[].concat(m.material).forEach(x=>{x.color&&x.color.multiplyScalar(.72);x.roughness=Math.max(x.roughness||0,.8);x.metalness=0})});MP={gl:x,proto:rig(x,1.8)};
+ ZPS=[ZP];[z2,z3].forEach(g=>{if(g)ZPS.push({gl:g,proto:rig(g,1.85)})});
  ghost=SkeletonUtils.clone(ZP.proto);ghost.traverse(m=>{if(m.isMesh){m.material=new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.7});m.castShadow=false}});ghost.visible=false;IN.add(ghost);
  spawnAll([]);window.__gameReady=true;const l=$('loading');if(l)l.textContent='Pronto. Toque para entrar.';const b=$('btnStart');if(b&&b.textContent==='CARREGANDO…')b.textContent='ENTRAR NA MANSÃO';
  setTimeout(loadProps,TEST?0:600)});
@@ -388,7 +389,11 @@ function loadProps(){const J=[
  ['candle',15.3,12,{h:.36,y:.84}],['candle',16.8,11.8,{h:.36,y:.84}],['candle',19.9,22.2,{h:.36,y:.9,z:edge.s(22)-.35}],['candle',21.1,22.2,{h:.36,y:.9,z:edge.s(22)-.35}],
  ['lantern',11.1,3.4,{h:.55,y:.82}],['lantern',8.9,20.1,{h:.5,y:.82}],['lantern',30.7,19.7,{h:.45,y:.82}],
  ['corset',8.8,10.9,{h:1.7,rot:-.5,col:[.6,.6]}],['skull',20.5,22.2,{h:.28,y:.9,z:edge.s(22)-.35,rot:-.3}],['skull',21.6,3.1,{h:.22,y:.84,rot:.6}],
- ['camera',18,1.6,{h:1.7,rot:.6,col:[.7,.7]}],['haunted-house',0,0,{w:.01,x:9e3,z:0}]];
+ ['camera',18,1.6,{h:1.7,rot:.6,col:[.7,.7]}],['haunted-house',0,0,{w:.01,x:9e3,z:0}],
+ ['piano',29.5,11,{w:1.6,rot:PI,col:[1.6,1.4]}],['bed',3,12,{w:1.7,rot:PI/2,col:[1.7,2.2]}],['bed',32.5,20.5,{w:1.7,rot:-PI/2,col:[1.7,2.2]}],
+ ['chandelier',3.5,3,{w:1.1,y:2.1}],['chandelier',16,12,{w:1,y:2.15}],
+ ['clock',6.3,1.6,{h:2.1,rot:PI,col:[.7,.5]}],['clock',19,7.6,{h:2.1,rot:PI,col:[.7,.5]}],
+ ['stove',7,21.5,{w:1.1,rot:0,col:[1.1,.8]}],['coffee-mill',9.5,21.3,{h:.45,y:.9}]];
  J.forEach(([n,tx,ty,o])=>prop(n,tx,ty,o).then(prog).catch(()=>{}));
  load('car').then(()=>{garageSpot.intensity=26});}
 function makeGun(env=.9){const g=new THREE.Group(),m=std({color:0x2a2c30,metalness:.85,roughness:.35,envMapIntensity:env});
@@ -435,8 +440,8 @@ const endingId=()=>['d1','d2','d3','carta'].every(k=>P.docs[k])?'B':state.shots=
 /* ================= Inimigos: zumbis (Sketchfab) e manequins (estilo Silent Hill) ================= */
 const SPAWNS=[['z',17,7.5],['z',30,8],['z',13,16.5],['z',25,16.5],['z',37,11],['z',22,20.5],['z',23,4.2],['m',9,16.5],['m',34,19.8]];
 function spawnAll(dead){enemies.forEach(e=>IN.remove(e.obj));enemies=[];if(!ZP)return;
- SPAWNS.forEach(([t,tx,ty],i)=>{const pr=t==='z'?ZP:MP,obj=SkeletonUtils.clone(pr.proto);obj.rotation.order='YXZ';obj.position.set(wx(tx),0,wz(ty));IN.add(obj);
-  const mixer=new THREE.AnimationMixer(obj),clips=pr.gl.animations,clip=t==='z'?clips[0]:clips.find(c=>c.name==='walk')||clips[0];
+ SPAWNS.forEach(([t,tx,ty],i)=>{const pr=t==='z'?(ZPS[i%ZPS.length]||ZP):MP,obj=SkeletonUtils.clone(pr.proto);obj.rotation.order='YXZ';obj.position.set(wx(tx),0,wz(ty));IN.add(obj);
+  const mixer=new THREE.AnimationMixer(obj),clips=pr.gl.animations,clip=clips.find(c=>/^(walk|Walk1|mixamo\.com)$/i.test(c.name))||clips[0];
   const act=clip?mixer.clipAction(clip):null;if(act){act.play();act.time=Math.random()*clip.duration}
   const e={t,obj,mixer,act,hp:t==='z'?5:7,h:t==='z'?1.85:1.8,rad:.38,yaw:rnd(0,PI*2),st:'patrol',lk:new THREE.Vector2(),home:roomAt(tx,ty),wp:null,wait:rnd(0,3),think:0,next:null,
    cool:0,atk:0,hit:false,stag:0,slow:0,groan:rnd(2,8),dead:dead.includes(i),fall:0,side:i%2?1:-1,dmg:t==='z'?14:20,lost:0,creak:0,idx:i,seen:false};
