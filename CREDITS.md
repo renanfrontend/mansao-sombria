@@ -8,7 +8,7 @@ Todos os modelos foram otimizados para celular com **gltf-transform** (meshopt, 
 - **Haunted House** — Amy (@uouoamy) — CC BY 4.0 (maquete na biblioteca)
 - **Abandoned Mansion** — uday (@udayjeet) — Free Standard (fachada no exterior, menu e cinemáticas)
 - **Living room - Furniture, Chairs, Sofa and Props** — Dr. Props (@marinojofre99) — CC BY 4.0 (sala de estar)
-- **Ferrari 458 Italia** — vicent091036 — obtido nos exemplos do three.js (carro do protagonista); consulte a licença do autor no Sketchfab antes de uso comercial
+- **Ferrari 458 Italia** — vicent091036 — CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), via exemplos do three.js — https://sketchfab.com/3d-models/ferrari-458-italia-57bf6cc56931426e87494f554df1dab6 (carro do protagonista)
 
 ## Khronos glTF Sample Assets (github.com/KhronosGroup/glTF-Sample-Assets)
 - **Lantern** — sbtron, Frank Galligan — CC0
