@@ -693,7 +693,7 @@ function tryCode(){if(code==='0315'){sfx.unlock();closeUI();state.safe=true;P.ke
  else{sfx.buzz();code='';$('padD').textContent='_ _ _ _';say('Combinação errada.',1500)}}
 
 /* ================= Controles ================= */
-const input={x:0,y:0},keys={};let lookYaw=PI/2,pitch=0,aimHold=false,turnT=0,turnFrom=0;
+const input={x:0,y:0},keys={};let lookYaw=PI/2,pitch=0,aimHold=false,runHold=false,turnT=0,turnFrom=0;
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(k==='shift')keys.shift=true;
  if(k==='escape'){closeUI();return}if(state.mode!=='play')return;if(state.ui&&k!=='i'&&k!=='m')return;
  if(k===' '){e.preventDefault();fire()}else if(k==='e')interact();else if(k==='f')toggleLight();else if(k==='i')state.ui==='inv'?closeUI():openUI('inv');
@@ -713,7 +713,7 @@ addEventListener('pointerup',e=>{if(e.button===2){aimHold=false;return}if(e.poin
  if(e.pointerType==='mouse'&&moved<7&&performance.now()-downT<320&&state.mode==='play')fire()});
 function bind(id,fn,up){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audio();fn()});if(up){b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)}}
 bind('btnAct',()=>interact());bind('btnShoot',()=>{aimHold=true;fire()},()=>aimHold=false);bind('btnLight',()=>toggleLight());bind('btnInv',()=>openUI('inv'));
-bind('btnMap',()=>openUI('mapM'));bind('btnCam',()=>cycleCam());bind('btnReload',()=>reload());bind('btnTurn',()=>quickTurn());bind('btnBT',()=>bulletTime());
+bind('btnAim',()=>{aimHold=true;$('btnAim').classList.add('on')},()=>{aimHold=false;$('btnAim').classList.remove('on')});bind('btnRun',()=>{runHold=!runHold;$('btnRun').classList.toggle('on',runHold)});bind('btnMap',()=>openUI('mapM'));bind('btnCam',()=>cycleCam());bind('btnReload',()=>reload());bind('btnTurn',()=>quickTurn());bind('btnBT',()=>bulletTime());
 $('cineSkip').addEventListener('click',()=>stopCine(true));$('cineSkip').addEventListener('touchend',e=>{e.preventDefault();stopCine(true)},{passive:false});
 function toggleLight(){if(state.mode!=='play')return;P.light=!P.light;tone(P.light?1200:700,.05,'square',.05)}
 const CAMN=['3ª pessoa','1ª pessoa','câmera clássica'];
@@ -769,7 +769,7 @@ function updatePlayer(dt){const p=P;p.cool=Math.max(0,p.cool-dt);p.hurt=Math.max
  if(p.reload>0&&(p.reload-=dt)<=0){const n=Math.min(6-p.ammo,p.reserve);p.ammo+=n;p.reserve-=n;$('reloadTag').style.display='none';hud()}
  if(turnT>0){turnT=Math.max(0,turnT-dt);const k=1-turnT/.28;if(camMode===2)p.yaw=turnFrom+PI*ease(k);else lookYaw=turnFrom+PI*ease(k)}
  let mx=input.x,my=input.y;if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;
- const len=Math.hypot(mx,my),aiming=p.aimT>0||aimHold,run=(keys.shift||Math.hypot(input.x,input.y)>.96)&&!aiming&&p.reload<=0;let moving=false;
+ const len=Math.hypot(mx,my),aiming=p.aimT>0||aimHold,run=(keys.shift||runHold||Math.hypot(input.x,input.y)>.96)&&!aiming&&p.reload<=0;let moving=false;
  if(len>.12&&!p.dead){mx/=Math.max(1,len);my/=Math.max(1,len);const ry=camMode===2?cls.ref:lookYaw,s=Math.sin(ry),c=Math.cos(ry);
   const vx=s*-my-c*mx,vz=c*-my+s*mx,sp=(run?4.3:aiming?1.5:2.2)*(p.hp<30?.85:1)*Math.min(1,len),nx=p.pos.x+vx*sp*dt,nz=p.pos.z+vz*sp*dt;
   if(!collides(nx,p.pos.z,.34))p.pos.x=nx;if(!collides(p.pos.x,nz,.34))p.pos.z=nz;moving=true;p.speed=lerp(p.speed,sp,1-Math.pow(.002,dt));
