@@ -63,7 +63,7 @@ body:not(.play) .hud,body:not(.play) .controls{display:none!important}
 #fade{position:fixed;inset:0;background:#000;z-index:15;opacity:0;pointer-events:none;transition:opacity .45s}
 #bars:before,#bars:after{content:'';position:fixed;left:0;right:0;height:0;background:#000;z-index:8;transition:height .8s}#bars:before{top:0}#bars:after{bottom:0}
 body.cine #bars:before,body.cine #bars:after{height:11vh}
-#cineSkip{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:16;padding:12px 22px;border:1px solid #c9a86a;background:rgba(10,6,6,.78);color:#f3e5c3;font:700 14px Georgia,serif;letter-spacing:.12em;border-radius:4px;display:none}
+#cineSkip{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:35;pointer-events:auto;touch-action:manipulation;padding:12px 22px;border:1px solid #c9a86a;background:rgba(10,6,6,.78);color:#f3e5c3;font:700 14px Georgia,serif;letter-spacing:.12em;border-radius:4px;display:none}
 body.cine #cineSkip{display:block}
 #cineTitle{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(38px,11vw,84px);letter-spacing:.16em;color:#e6d7b8;text-shadow:0 0 34px #7a1010,0 6px 22px #000;opacity:0;transition:opacity 1.4s;pointer-events:none}
 #loading{font-size:13px;color:#cbb98f;margin-top:10px}
@@ -82,7 +82,7 @@ body.cine #cineSkip{display:block}
 #splashText{margin-top:26px;font-size:clamp(16px,4.6vw,23px);letter-spacing:.22em;color:#d8f6ff;text-transform:uppercase;opacity:0;transition:opacity .8s}
 #splashCredits{font-size:clamp(17px,5vw,26px);line-height:1.7;color:#e8e0d0;opacity:0;transition:opacity .9s}
 #splashCredits .small2{font-size:.62em;letter-spacing:.24em;color:#9adcf0;text-transform:uppercase}
-#btnSkip{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:21;padding:12px 22px;border:1px solid #c9a86a;background:rgba(10,6,6,.78);color:#f3e5c3;font:700 14px Georgia,serif;letter-spacing:.12em;border-radius:4px;cursor:pointer;touch-action:manipulation}
+#btnSkip{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:35;pointer-events:auto;padding:12px 22px;border:1px solid #c9a86a;background:rgba(10,6,6,.78);color:#f3e5c3;font:700 14px Georgia,serif;letter-spacing:.12em;border-radius:4px;cursor:pointer;touch-action:manipulation}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -206,7 +206,7 @@ function impactSound(){try{
  var ng=ctx.createGain();ng.gain.value=.5;n.connect(f);f.connect(ng);ng.connect(ctx.destination);n.start();
 }catch(e){}}
 window.__playIntro=function(cb){
- if(playing)return;playing=true;window.__introPlaying=true;idx=0;afterIntro=cb||null;
+ if(playing)return;playing=true;setTimeout(function(){if(playing)endIntro()},90000);window.__introPlaying=true;idx=0;afterIntro=cb||null;
  var intro=$('intro');intro.classList.add('on');intro.classList.remove('live');
  var splash=$('splash'),logo=$('splashLogo'),txt=$('splashText'),cred=$('splashCredits');
  splash.classList.add('on');cred.style.display='none';cred.style.opacity=0;
@@ -246,6 +246,6 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 })();
 </script>
-<script type="module" src="js/game.js"></script>
+<script type="module" src="js/game.js?v=fix-a15-1"></script>
 </body>
 </html>
