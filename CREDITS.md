@@ -29,3 +29,20 @@ Licença CC BY 4.0: https://creativecommons.org/licenses/by/4.0/ — atribuiçã
 
 ## Código, áudio sintetizado e narração
 Cenário procedural, papel de parede, quadros, sangue, sons sintetizados (WebAudio) e código: licença MIT. Narração e trilha: produção RA Labs.
+
+## Modelos Sketchfab adicionados (CC BY 4.0, otimizados meshopt/WebP ≤1024)
+- **Cool Man** (protagonista civil de jaqueta) — ardhanaputra — CC BY 4.0 — Sketchfab
+  (clips renomeados Pose→Idle, walking→Walk/Run; ossos Mixamo normalizados)
+- **Zombie Rigged Animated** (zombie2) — Aiden Studios — CC BY 4.0 — Sketchfab
+- **Zombie Detective** (zombie3) — TrevAllCaps — CC BY 4.0 — Sketchfab
+- **Old Piano** — Dennisxv — CC BY 4.0 — Sketchfab (sala de estar)
+- **Victorian Bed** — Abdullah Mohammed — CC BY 4.0 — Sketchfab (quartos)
+- **Antique Bronze Crystal Chandelier** — crystal_3D — CC BY 4.0 — Sketchfab
+  (saguão/sala de jantar; decimado de ~401k para ~137k triângulos)
+- **Grandfather Clock** — Lyskilde — CC BY 4.0 — Sketchfab (saguão/corredor norte)
+- **Antique Coffee Mill** — NollieInward — CC BY 4.0 — Sketchfab (cozinha)
+- **Old Gas Stove and Oven** — Glowbox 3D — CC BY 4.0 — Sketchfab (cozinha)
+
+Atribuição aos autores acima conforme CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Modelos modificados
+(otimização, decimação e renomeação de clips/ossos) a partir dos originais.
