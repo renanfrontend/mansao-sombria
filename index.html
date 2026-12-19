@@ -80,6 +80,7 @@ document.addEventListener('DOMContentLoaded',function(){
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {SkeletonUtils} from 'three/addons/utils/SkeletonUtils.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
 const $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
@@ -280,30 +281,69 @@ function makeItemMesh(def){const g=new THREE.Group();g.position.set(wx(def.tx),1
  m.traverse(o=>{o.castShadow=true});g.add(m);scene.add(g);return{def,group:g,taken:false}}
 function buildItems(){itemMeshes.forEach(i=>scene.remove(i.group));itemMeshes=ITEM_DEFS.map(makeItemMesh)}
 
-/* Modelos GLB reais (Khronos glTF Sample Models — ver CREDITS.md) */
-const loader=new GLTFLoader();let modelsReady=false,enemyProto=null,enemyClips=[];
+/* Modelos GLB reais: Sketchfab otimizados (meshopt+webp, ver CREDITS.md).
+   Embutidos como .glb.b64 (base64) para o deploy; decodificados no navegador.
+   Carregamento progressivo: zumbi primeiro, props depois (lazy/idle), com fallback. */
+const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+let modelsReady=false,enemyProto=null,enemyClips=[];
 const GLB={player:'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/main/2.0/CesiumMan/glTF-Binary/CesiumMan.glb',
- enemy:'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/main/2.0/RiggedFigure/glTF-Binary/RiggedFigure.glb'};
+ enemyFallback:'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/main/2.0/RiggedFigure/glTF-Binary/RiggedFigure.glb'};
 function loadGLB(url){return new Promise((res,rej)=>loader.load(url,res,undefined,rej))}
-Promise.race([Promise.all([loadGLB(GLB.player),loadGLB(GLB.enemy)]),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),8000))]).then(([p,e])=>{
- playerObj=p.scene;playerObj.scale.setScalar(1.02);
- playerObj.traverse(o=>{if(o.isMesh){o.castShadow=true}});
- scene.add(playerObj);
- playerMixer=new THREE.AnimationMixer(playerObj);
- if(p.animations.length){playerAction=playerMixer.clipAction(p.animations[0]);playerAction.play();playerAction.paused=true}
- enemyProto=e.scene;enemyClips=e.animations;
- enemyProto.traverse(o=>{if(o.isMesh){o.castShadow=true;o.material=o.material.clone();o.material.color=new THREE.Color(0x39402c);o.material.roughness=.95}});
- modelsReady=true;$('loading').textContent='Modelos carregados. Boa sorte.';
- spawnEnemies();
-}).catch(err=>{$('loading').textContent='Sem conexão para os modelos GLB — o jogo usa personagens reserva.';
- /* Reserva procedural se o CDN falhar */
- playerObj=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.32,1,6,12),new THREE.MeshStandardMaterial({color:0x20242e}));
- body.position.y=1;body.castShadow=true;playerObj.add(body);scene.add(playerObj);
- enemyProto=new THREE.Group();const eb=new THREE.Mesh(new THREE.CapsuleGeometry(.36,1.05,6,12),new THREE.MeshStandardMaterial({color:0x39402c}));
- eb.position.y=1.05;eb.castShadow=true;enemyProto.add(eb);modelsReady=true;spawnEnemies();});
+async function loadLocalGLB(name){const r=await fetch('assets/models/'+name+'.glb.b64');
+ if(!r.ok)throw new Error(name+' HTTP '+r.status);
+ const bin=atob((await r.text()).replace(/\s/g,''));
+ const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ return new Promise((res,rej)=>loader.parse(bytes.buffer,'',res,rej))}
+/* Normaliza modelo: escala para altura/largura alvo, centra XZ e apoia no chão (y=baseY) */
+function normalizeModel(obj,{height=null,width=null,baseY=0}={}){
+ const wrap=new THREE.Group();wrap.add(obj);scene.add(wrap);
+ const bb=new THREE.Box3().setFromObject(obj),size=bb.getSize(new THREE.Vector3());
+ const s=height?height/Math.max(size.y,.001):width/Math.max(size.x,size.z,.001);
+ obj.scale.setScalar(s);
+ const bb2=new THREE.Box3().setFromObject(obj),c=bb2.getCenter(new THREE.Vector3());
+ obj.position.x-=c.x;obj.position.z-=c.z;obj.position.y+=baseY-bb2.min.y;
+ obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+ scene.remove(wrap);return wrap}
+function capsuleProto(color){const g=new THREE.Group();
+ const b=new THREE.Mesh(new THREE.CapsuleGeometry(.36,1.05,6,12),new THREE.MeshStandardMaterial({color}));
+ b.position.y=1.05;b.castShadow=true;g.add(b);return g}
+async function loadCharacters(){
+ try{const p=await loadGLB(GLB.player);
+  playerObj=p.scene;playerObj.scale.setScalar(1.02);
+  playerObj.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(playerObj);
+  playerMixer=new THREE.AnimationMixer(playerObj);
+  if(p.animations.length){playerAction=playerMixer.clipAction(p.animations[0]);playerAction.play();playerAction.paused=true}
+ }catch(e){playerObj=capsuleProto(0x20242e);scene.add(playerObj)}
+ try{const z=await loadLocalGLB('zombie');
+  enemyProto=normalizeModel(z.scene,{height:1.9});enemyClips=z.animations;
+ }catch(e){try{const f=await loadGLB(GLB.enemyFallback);
+   enemyProto=normalizeModel(f.scene,{height:1.9});enemyClips=f.animations;
+   enemyProto.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color=new THREE.Color(0x39402c)}});
+  }catch(e2){enemyProto=capsuleProto(0x39402c);enemyClips=[]}}
+ modelsReady=true;spawnEnemies();scheduleProps()}
+loadCharacters();
+/* Props Sketchfab em segundo plano (não bloqueiam o botão Entrar nem o início) */
+let propsStarted=false;
+function scheduleProps(){if(propsStarted)return;propsStarted=true;
+ const run=()=>loadProps().catch(()=>{});
+ if('requestIdleCallback'in window)requestIdleCallback(run,{timeout:4000});else setTimeout(run,1500)}
+async function loadProps(){
+ const jobs=[
+  ['car',g=>{const m=normalizeModel(g.scene,{width:4.6});
+    m.position.set(wx(34),0,wz(2.2));m.rotation.y=Math.PI/2+.12;scene.add(m);
+    if(proceduralCar)proceduralCar.visible=false}],
+  ['living-room',g=>{const m=normalizeModel(g.scene,{width:5.2});
+    m.position.set(wx(23.5),0,wz(12));m.rotation.y=Math.PI/2;scene.add(m);
+    colliders.push({minX:wx(23.5)-2.4,maxX:wx(23.5)+2.4,minZ:wz(12)-1.1,maxZ:wz(12)+1.1})}],
+  ['mansion',g=>{const m=normalizeModel(g.scene,{width:2.3,baseY:.84});
+    m.position.set(wx(3),0,wz(2));m.rotation.y=.5;scene.add(m)}],
+  ['haunted-house',g=>{const m=normalizeModel(g.scene,{width:2.6,baseY:.84});
+    m.position.set(wx(12),0,wz(4));m.rotation.y=-.4;scene.add(m)}]];
+ for(const[name,place]of jobs){try{place(await loadLocalGLB(name))}catch(e){/* mantém procedural */}}
+}
 function spawnEnemies(){enemies.forEach(e=>scene.remove(e.obj));enemies=[];
  [[17,8,3,1.15],[30,8,3,1.25],[13,16,4,1.3],[25,16,4,1.35],[35,12,5,1.4],[20,20,4,1.35]].forEach(([tx,ty,hp,speed])=>{
-  const obj=SkeletonUtils.clone(enemyProto);obj.scale.setScalar(1.05);obj.position.set(wx(tx),0,wz(ty));scene.add(obj);
+  const obj=SkeletonUtils.clone(enemyProto);obj.position.set(wx(tx),0,wz(ty));scene.add(obj);
   const mixer=new THREE.AnimationMixer(obj);
   if(enemyClips.length){const a=mixer.clipAction(enemyClips[0]);a.timeScale=.75;a.play()}
   const eyes=new THREE.PointLight(0xff2222,.7,2.4,2);eyes.position.y=1.62;obj.add(eyes);
@@ -334,7 +374,7 @@ function updateBlood(dt){for(let i=bloodBursts.length-1;i>=0;i--){const b=bloodB
  if(b.life>.95){scene.remove(b.pts);bloodBursts.splice(i,1)}}}
 
 /* ---------- Carro detalhado na área de saída (garagem) ---------- */
-(function car(){const g=new THREE.Group();g.position.set(wx(34),0,wz(2.2));g.rotation.y=.12;scene.add(g);
+const proceduralCar=(()=>{const g=new THREE.Group();g.position.set(wx(34),0,wz(2.2));g.rotation.y=.12;scene.add(g);
  const paint=new THREE.MeshStandardMaterial({color:0x1c2733,metalness:.85,roughness:.28});
  const glass=new THREE.MeshStandardMaterial({color:0x0d1620,metalness:.9,roughness:.12});
  const body=new THREE.Mesh(new THREE.BoxGeometry(4.5,.62,1.86),paint);body.position.y=.62;body.castShadow=true;g.add(body);
@@ -355,7 +395,7 @@ function updateBlood(dt){for(let i=bloodBursts.length-1;i>=0;i--){const b=bloodB
  const beam=new THREE.SpotLight(0xffe9b0,26,17,.5,.6,1.6);beam.position.set(2.3,.8,0);g.add(beam);
  beam.target.position.set(12,0,0);g.add(beam.target);
  const plate=new THREE.Mesh(new THREE.BoxGeometry(.05,.24,.72),MAT.paper);plate.position.set(-2.3,.45,0);g.add(plate);
- colliders.push({minX:wx(34)-2.4,maxX:wx(34)+2.4,minZ:wz(2.2)-1.05,maxZ:wz(2.2)+1.05})})();
+ colliders.push({minX:wx(34)-2.4,maxX:wx(34)+2.4,minZ:wz(2.2)-1.05,maxZ:wz(2.2)+1.05});return g})();
 
 /* Lanterna */
 const flash=new THREE.SpotLight(0xffe2b0,55,26,.46,.45,1.4);flash.castShadow=true;
