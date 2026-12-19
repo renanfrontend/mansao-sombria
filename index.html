@@ -25,7 +25,7 @@
 .screen h1{font-size:clamp(36px,10vw,72px);letter-spacing:.14em;margin:0;color:#e6d7b8;text-shadow:0 0 28px #7a1010}
 .screen h2{font-size:clamp(30px,9vw,56px);letter-spacing:.18em;margin:0;color:#b91c1c}
 .screen p{max-width:640px;line-height:1.65;color:#cfc4ae}
-.play{margin-top:18px;padding:15px 34px;border:1px solid #c9a86a;background:#1a0d0d;color:#f3e5c3;font:700 17px Georgia,serif;letter-spacing:.12em;border-radius:4px;cursor:pointer}
+.play{touch-action:manipulation;position:relative;z-index:11;pointer-events:auto;margin-top:18px;padding:15px 34px;border:1px solid #c9a86a;background:#1a0d0d;color:#f3e5c3;font:700 17px Georgia,serif;letter-spacing:.12em;border-radius:4px;cursor:pointer}
 .hidden{display:none!important}
 #inv{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:20px}
 #invCard{width:min(94vw,520px);max-height:86vh;overflow:auto;background:#111014;border:1px solid #8a744e;border-radius:12px;padding:20px}
@@ -59,6 +59,23 @@
 <div class="screen hidden" id="win"><h1>VOCÊ ESCAPOU</h1><p id="winText"></p><button class="play" data-restart>JOGAR NOVAMENTE</button></div>
 <div id="inv" class="hidden"><div id="invCard"><h3 style="letter-spacing:.15em">MOCHILA</h3><div id="invList"></div><button class="play" id="btnCloseInv" style="width:100%">FECHAR</button></div></div>
 
+<script>
+window.__gameReady=false;window.__startQueued=false;
+function __tryStart(e){if(e)e.preventDefault();
+ if(window.__startGame){window.__startGame();return}
+ window.__startQueued=true;
+ var b=document.getElementById('btnStart'),l=document.getElementById('loading');
+ if(b)b.textContent='CARREGANDO…';
+ if(l)l.textContent='Carregando o jogo 3D, um instante…';
+ setTimeout(function(){if(!window.__gameReady){var l2=document.getElementById('loading');
+  if(l2)l2.innerHTML='A conexão está lenta. Toque novamente ou jogue a <a href="/2d.html" style="color:#ffd98a">versão leve 2D</a>.';}},12000);}
+document.addEventListener('DOMContentLoaded',function(){
+ ['btnStart'].forEach(function(id){var b=document.getElementById(id);if(!b)return;
+  b.addEventListener('click',__tryStart);b.addEventListener('touchend',__tryStart,{passive:false});});
+ document.querySelectorAll('[data-restart]').forEach(function(b){
+  b.addEventListener('click',__tryStart);b.addEventListener('touchend',__tryStart,{passive:false});});
+});
+</script>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -268,7 +285,7 @@ const loader=new GLTFLoader();let modelsReady=false,enemyProto=null,enemyClips=[
 const GLB={player:'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/main/2.0/CesiumMan/glTF-Binary/CesiumMan.glb',
  enemy:'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/main/2.0/RiggedFigure/glTF-Binary/RiggedFigure.glb'};
 function loadGLB(url){return new Promise((res,rej)=>loader.load(url,res,undefined,rej))}
-Promise.all([loadGLB(GLB.player),loadGLB(GLB.enemy)]).then(([p,e])=>{
+Promise.race([Promise.all([loadGLB(GLB.player),loadGLB(GLB.enemy)]),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),8000))]).then(([p,e])=>{
  playerObj=p.scene;playerObj.scale.setScalar(1.02);
  playerObj.traverse(o=>{if(o.isMesh){o.castShadow=true}});
  scene.add(playerObj);
@@ -358,14 +375,14 @@ function objective(){const p=state.player;let t;
  else t='Objetivo: FUJA!';
  $('objective').textContent=t;$('hpfill').style.width=Math.max(0,p.hp)+'%';
  $('ammo').textContent=`🔫 ${p.ammo} / ${p.reserve}   🌿 ${p.herbs}`}
-function startGame(){audio();if(AC&&AC.state==='suspended')AC.resume();
+function startGame(){try{audio();if(AC&&AC.state==='suspended')AC.resume()}catch(e){}
  state=fresh();state.mode='play';state.started=performance.now();
  for(const c of'DSE')(doors[c]||[]).forEach(d=>{d.open=false;d.angle=0;d.group.rotation.y=0});
  if(doors.generatorLamp)doors.generatorLamp.material.emissive.setHex(0x550000);
  buildItems();if(modelsReady)spawnEnemies();
  $('start').classList.add('hidden');$('over').classList.add('hidden');$('win').classList.add('hidden');toggleInv(false);
  objective();startRain();say('A porta se fechou atrás de você. Encontre uma saída.',4200);setTimeout(()=>sfx.thunder(),700)}
-$('btnStart').onclick=startGame;document.querySelectorAll('[data-restart]').forEach(b=>b.onclick=startGame);
+window.__startGame=startGame;window.__gameReady=true;$('loading').textContent='Pronto. Toque para entrar.';if(window.__startQueued){window.__startQueued=false;startGame()}
 
 /* ---------- Controles ---------- */
 const input={x:0,y:0},keys={};let lookYaw=0;
