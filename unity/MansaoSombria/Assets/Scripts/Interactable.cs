@@ -14,7 +14,8 @@ namespace MansaoSombria {
     case Kind.SilverKey: p.HasSilver = true; Take("Chave de Prata"); g.Checkpoint("silver"); break;
     case Kind.ExitKey: p.HasExitKey = true; Take("Chave da Saída"); g.Checkpoint("exitkey"); break;
     case Kind.Fuse: p.HasFuse = true; Take("Fusível"); g.Checkpoint("fuse"); break;
-    case Kind.Ammo: p.Reserve += Amount; Take($"Munição (+{Amount})"); break;
+    case Kind.Ammo: int got = Mathf.Max(1, Mathf.RoundToInt(Amount * Difficulty.Current.Ammo));
+     p.Reserve += got; Take($"Munição (+{got})"); if (p.Ammo == 0) p.Reload(); break;
     case Kind.Herb: p.Herbs++; Take("Erva medicinal (H para usar)"); break;
     case Kind.Pills: p.Pills++; Take("Analgésicos (H para usar)"); break;
     case Kind.Doc: g.Docs.Add(DocId); GameManager.DocOpen = DocId; gameObject.SetActive(false); break;
