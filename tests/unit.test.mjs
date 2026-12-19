@@ -21,8 +21,10 @@ test('progressão de checkpoints ordenada',()=>{
  const order=['bronze','fuse','generator','silver','exitkey','door'];
  assert.equal(order.indexOf('generator'),2);assert.ok(order.indexOf('bronze')<order.indexOf('silver'))});
 test('qualidade adaptativa mobile: cai com frame lento, sobe com folga',()=>{
- let pr=.8;const step=avg=>{if(avg>.03&&pr>.58)pr=Math.max(.58,pr-.11);else if(avg<.017&&pr<.9)pr=Math.min(.9,pr+.08);return pr};
- assert.ok(step(.05)<.8);pr=.8;assert.ok(step(.01)>.8);pr=.58;assert.equal(step(.09),.58)});
+ let pr=1.15;const step=avg=>{if(avg>.038&&pr>.95)pr=Math.max(.95,pr-.07);else if(avg<.02&&pr<1.4)pr=Math.min(1.4,pr+.08);return pr};
+ assert.ok(step(.05)<1.15);pr=1.15;assert.ok(step(.01)>1.15);pr=.95;assert.equal(step(.09),.95)});
+test('qualidade: antialias, pixelRatio alto, anisotropia',()=>{assert.match(src,/antialias:true/);assert.match(src,/pr:MOBILE\?1\.15/);assert.match(src,/getMaxAnisotropy/)});
+test('luzes: farois, lustres e postes reais',()=>{assert.match(src,/carSpot\.intensity=out\?170/);assert.match(src,/nChand=MOBILE\?2:4/);assert.match(src,/PointLight\(0xffb860/)});
 test('BFS nextStep existe e inimigos usam moveTo',()=>{assert.match(src,/function nextStep/);assert.match(src,/moveTo\(e,P\.pos/ )});
 test('save/checkpoint em localStorage',()=>{assert.match(src,/localStorage\.setItem\(SAVE/);assert.match(src,/mansao-sombria-save/)});
 test('personagens: 3 opções e escolha salva',()=>{
