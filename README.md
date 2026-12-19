@@ -15,6 +15,19 @@ Referências de design (só o espírito, nenhum asset/marca): **Silent Hill** (n
 - **Câmeras** (V): 3ª pessoa (ombro) → 1ª pessoa → clássica fixa por cômodo.
 - **Performance**: qualidade adaptativa por FPS (pixel ratio, bloom, sombras, feixe), meshopt + WebP ≤1024, paredes/livros instanciados, ~15 MB de assets.
 
+## Sobrevivência (v3)
+- **Dificuldade**: Fácil, Normal, Difícil e Pesadelo (dano, vida e velocidade dos inimigos, munição, auto-mira e frequência de sustos).
+- **Capítulos**: cada checkpoint desbloqueia um capítulo no menu (Chegada, Chave de Bronze, Casa Acorda, Ala de Prata, Cofre, Patriarca).
+- **Furtividade**: 🤫 / C anda agachado e em silêncio; zumbis adormecidos no chão só acordam com barulho (corrida, tiro) ou se você passar perto andando normal.
+- **Cães zumbis** que pulam pela janela, quebrando o vidro, no corredor norte (após ligar a energia) e no sul (após a chave de prata).
+- **Chefe final — O Patriarca**: bloqueia a garagem, investe contra você e fica atordoado ao bater na parede (dano dobrado); fase 2 abaixo de 50%.
+- **Sangue ao atirar**: spray na direção do tiro, névoa, respingos na parede e rastro de gotas dos feridos.
+- **Sustos aleatórios**: corvos que batem e racham as janelas, blecaute, porta batendo, passos no andar de cima, telefone tocando, caixinha de música, vulto.
+- **Mini-chefe — O Açougueiro**: ao pegar o Diário de Rafael (2) na Sala de Jantar, ele entra com cutelo e avental sujo (24 HP × multiplicador de dificuldade, barra de vida própria). Ataque de agarrão telegrafado pelo raspar do cutelo: se agarrar, puxa você e crava o cutelo; se você desviar, ele fica atordoado (dano dobrado, como tiro na cabeça). Ao cair, larga munição (+12) e uma erva medicinal.
+- **Performance tier 0 (Galaxy A15)**: névoa/fumaça de lareira/poeira/névoa de sangue/nuvens reduzidas, moscas da cozinha 30→12 (update a cada 3 frames) e trilha com 2 osciladores em vez de 6 (sem LFO/tremolo), drone ambiente 3→2.
+- **Modelos novos (fallback automático)**: `boss.glb` Troll Cannibal (Patriarca; clip único de 81s fatiado no motor em idle/walk/run/attack/hit/death), `dog-zombie.glb` (cães, clip run/attack; ressalva de procedência 3Drt no CREDITS.md, fallback Fox CC0) e `crow.glb` (corvo animado, clip TakeOff), otimizados meshopt/WebP ≤1024 via pipeline `binarios/`. Kalaban foi descartado (só Walking) — o Açougueiro usa clone do zumbi + avental/cutelo. Clips Mixamo sneak/crouch/getting-up são usados se existirem. Se um GLB faltar, o jogo usa o visual anterior sem quebrar. Ao trocar um GLB, suba o `?v=` do `load()` em `js/game.js` para furar o cache imutável de `/assets/`.
+- **Trilha de suspense em camadas** (pad dissonante, cordas em tremolo na perseguição, tambores do chefe, reverb), lanterna mais clara e cozinha detalhada (pia, panelas, facas, carcaça, moscas).
+
 ## Controles
 - **Celular**: joystick (empurre até a borda para correr), arraste para olhar, PEGAR/USAR, ATIRAR (segure para mirar), LANTERNA, MOCHILA + atalhos ⏱ câmera lenta, ↺ 180°, ⟳ recarregar, 🗺 mapa, 🎥 câmera.
 - **PC**: WASD + Shift, arrastar o mouse, clique/Espaço atira, botão direito mira, E usar, R recarregar, F lanterna, V câmera, M mapa, I mochila, Q 180°, B câmera lenta.

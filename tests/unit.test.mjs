@@ -52,3 +52,39 @@ test('tela cheia: botão no menu + ícone no HUD + Fullscreen API com fallback',
  assert.match(html,/requestFullscreen/);assert.match(html,/webkitRequestFullscreen/);
  assert.match(html,/exitFullscreen/);assert.match(html,/fullscreenchange/);
  assert.match(html,/aria-label="Tela cheia"/);assert.match(html,/TELA CHEIA/);});
+
+test('mini-chefe Açougueiro: 24 HP x dificuldade, Diário 2, agarrão, stun, recompensa',()=>{
+ const hp=m=>Math.round(24*m);
+ assert.equal(hp(.75),18);assert.equal(hp(1),24);assert.equal(hp(1.3),31);assert.equal(hp(1.6),38);
+ assert.match(src,/Math\.round\(24\*DF\(\)\.hp\)/);
+ assert.match(src,/!had&&P\.docs\.d2&&!EV\.mini&&!EV\.miniDown\)spawnMini\(\)/);
+ assert.match(src,/makeCutelo/);assert.match(src,/Ele te agarrou/);
+ assert.match(src,/MINI\.stun=1\.6/);assert.match(src,/e\.stun=2;shake/);
+ assert.match(src,/miniReward/);assert.match(src,/O AÇOUGUEIRO/);
+ assert.match(src,/mini:spawnMini,miniObj:\(\)=>MINI/)});
+test('performance tier0: névoas, moscas e osciladores reduzidos',()=>{
+ assert.match(src,/FOG_IN\.density=t===0\?\.044:\.058/);
+ assert.match(src,/fireSmoke\.forEach\(\(sp,i\)=>sp\.visible=t>0\|\|i<3\)/);
+ assert.match(src,/mists\.length<3/);
+ assert.match(src,/const nf=Q\.tier===0\?12:30/);
+ assert.match(src,/lite\?\[73\.4,110\]:\[73\.4,77\.8,110,155\.6\]/);
+ assert.match(src,/osc:lite\?2:6/);
+ assert.match(src,/Q\.tier===0\?\[41,61\.7\]:\[41,41\.6,61\.7\]/)});
+test('modelos futuros com fallback: boss, dog-zombie run, crow, sneak/getting-up',()=>{
+ assert.match(src,/load\('boss'\)/);assert.doesNotMatch(src,/load\('butcher'\)/);
+ assert.match(src,/\.catch\(\(\)=>buildBoss\(null\)\)/);
+ assert.match(src,/load\('dog-zombie'\)\.catch\(\(\)=>load\('dog'\)\)/);
+ assert.match(src,/AnimationUtils\.subclip/);
+ for(const k of['idle','walk','run','attack','hit','death'])assert.match(src,new RegExp(k+':\\['));
+ assert.match(src,/clips\.find\(c=>\/run\/i\.test\(c\.name\)\)/);
+ assert.match(src,/load\('crow'\)/);assert.match(src,/flap\|fly\|wing\|takeoff/);
+ assert.match(src,/clipAct\(\/sneak\|crouch\/i\)/);
+ assert.match(src,/getting\.\?up/);assert.match(src,/e\.guAct/);
+ assert.match(src,/models:\(\)=>\(\{boss:!!BOSSP,crow:!!CROWP,dog:!!DOGP\}\)/)});
+test('iluminação: lanterna forte/larga e ambiente legível sem perder terror',()=>{
+ const g=src;
+ assert.match(g,/SpotLight\(0xfff4e2,0,42,\.64,\.55,1\.12\)/);
+ assert.match(g,/MOBILE\?135:112/);
+ assert.match(g,/toneMappingExposure=IN\.visible\?\(P\.light\?1\.56:1\.36\)/);
+ assert.match(g,/hemi\.intensity=P\.light\?\(MOBILE\?\.88:\.56\)/);
+});
