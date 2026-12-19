@@ -40,6 +40,15 @@
 #introShade{position:absolute;inset:0;background:radial-gradient(circle,transparent 40%,rgba(0,0,0,.75));pointer-events:none}
 #introSub{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);width:min(92vw,720px);text-align:center;font-size:clamp(17px,4.4vw,24px);line-height:1.5;color:#f3e9d2;text-shadow:0 2px 10px #000,0 0 22px #000;opacity:0;transition:opacity .6s}
 #introTitle{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(38px,11vw,84px);letter-spacing:.16em;color:#e6d7b8;text-shadow:0 0 34px #7a1010;opacity:0;transition:opacity 1.4s;padding:20px}
+
+#splash{position:absolute;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:5}
+#splash.on{display:flex}
+#splashLogo{width:min(52vw,240px);height:auto;border-radius:22%;opacity:0;transform:scale(1.6);filter:drop-shadow(0 0 34px rgba(0,229,255,.55))}
+#splashLogo.hit{animation:logoHit .55s cubic-bezier(.16,1.4,.3,1) forwards}
+@keyframes logoHit{0%{opacity:0;transform:scale(1.7)}55%{opacity:1;transform:scale(.96)}75%{transform:scale(1.03)}100%{opacity:1;transform:scale(1)}}
+#splashText{margin-top:26px;font-size:clamp(16px,4.6vw,23px);letter-spacing:.22em;color:#d8f6ff;text-transform:uppercase;opacity:0;transition:opacity .8s}
+#splashCredits{font-size:clamp(17px,5vw,26px);line-height:1.7;color:#e8e0d0;opacity:0;transition:opacity .9s}
+#splashCredits .small2{font-size:.62em;letter-spacing:.24em;color:#9adcf0;text-transform:uppercase}
 #btnSkip{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:21;padding:12px 22px;border:1px solid #c9a86a;background:rgba(10,6,6,.78);color:#f3e5c3;font:700 14px Georgia,serif;letter-spacing:.12em;border-radius:4px;cursor:pointer;touch-action:manipulation}
 
 </style>
@@ -65,7 +74,7 @@
  <button class="play" id="btnStart">ENTRAR NA MANSÃO</button><button class="play" id="btnIntro" style="background:#0d0d14">▶ ASSISTIR ABERTURA</button><div id="loading">Carregando modelos 3D…</div>
 </div>
 
-<div id="intro"><img id="introImg" alt=""><div id="introShade"></div><div id="introTitle">MANSÃO<br>SOMBRIA</div><div id="introSub"></div><button id="btnSkip">PULAR ≫</button></div>
+<div id="intro"><img id="introImg" alt=""><div id="introShade"></div><div id="introTitle">MANSÃO<br>SOMBRIA</div><div id="introSub"></div><div id="splash"><img id="splashLogo" alt="RA Labs"><div id="splashText">Desenvolvido por RA Labs</div><div id="splashCredits" style="display:none"><div class="small2">Produção e desenvolvimento</div><div class="small2">Artes e direção</div><div style="margin-top:10px;font-size:1.25em;letter-spacing:.08em">Renan Augusto</div></div></div><button id="btnSkip">PULAR ≫</button></div>
 <div class="screen hidden" id="over"><h2>VOCÊ MORREU</h2><p>A mansão guardou mais um segredo.</p><button class="play" data-restart>TENTAR NOVAMENTE</button></div>
 <div class="screen hidden" id="win"><h1>VOCÊ ESCAPOU</h1><p id="winText"></p><button class="play" data-restart>JOGAR NOVAMENTE</button></div>
 <div id="inv" class="hidden"><div id="invCard"><h3 style="letter-spacing:.15em">MOCHILA</h3><div id="invList"></div><button class="play" id="btnCloseInv" style="width:100%">FECHAR</button></div></div>
@@ -153,14 +162,45 @@ function showScene(){
 function endIntro(){
  if(!playing)return;playing=false;clearTimeout(timer);
  try{speechSynthesis.cancel()}catch(e){}
- stopMusic();$('intro').classList.remove('on');
+ stopMusic();$('intro').classList.remove('on');var sp=$('splash');if(sp)sp.classList.remove('on');
  window.__introSeen=true;
  var cb=afterIntro;afterIntro=null;if(cb)cb();
 }
+function impactSound(){try{
+ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+ var ctx=audioCtx;if(ctx.state==='suspended')ctx.resume();
+ var o=ctx.createOscillator();o.type='sine';
+ o.frequency.setValueAtTime(120,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(34,ctx.currentTime+.7);
+ var g=ctx.createGain();g.gain.setValueAtTime(.9,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.9);
+ o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+1);
+ var len=ctx.sampleRate*.4,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+ for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+ var n=ctx.createBufferSource();n.buffer=buf;
+ var f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=500;
+ var ng=ctx.createGain();ng.gain.value=.5;n.connect(f);f.connect(ng);ng.connect(ctx.destination);n.start();
+}catch(e){}}
 window.__playIntro=function(cb){
  if(playing)return;playing=true;idx=0;afterIntro=cb||null;
- $('intro').classList.add('on');startMusic();showScene();
+ $('intro').classList.add('on');
+ var splash=$('splash'),logo=$('splashLogo'),txt=$('splashText'),cred=$('splashCredits');
+ splash.classList.add('on');cred.style.display='none';cred.style.opacity=0;
+ logo.style.display='';txt.style.display='';logo.classList.remove('hit');txt.style.opacity=0;
+ if(window.__logoUrl)logo.src=window.__logoUrl;
+ setTimeout(function(){if(!playing)return;logo.classList.add('hit');impactSound();
+  setTimeout(function(){if(playing)txt.style.opacity=1},450)},500);
+ timer=setTimeout(function(){if(!playing)return;
+  logo.style.display='none';txt.style.display='none';
+  cred.style.display='block';requestAnimationFrame(function(){cred.style.opacity=1});
+  timer=setTimeout(function(){if(!playing)return;
+   splash.classList.remove('on');startMusic();showScene();
+  },3200);
+ },3400);
 };
+fetch('assets/intro/logo-ra-labs.jpg.b64').then(function(r){return r.text()}).then(function(t){
+ var bin=atob(t.trim()),arr=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+ window.__logoUrl=URL.createObjectURL(new Blob([arr],{type:'image/jpeg'}));
+ var l=document.getElementById('splashLogo');if(l&&!l.src)l.src=window.__logoUrl;
+}).catch(function(){});
 document.addEventListener('DOMContentLoaded',function(){
  var skip=$('btnSkip');if(skip){skip.addEventListener('click',endIntro);skip.addEventListener('touchend',function(e){e.preventDefault();endIntro()},{passive:false})}
  var bi=$('btnIntro');if(bi){var go=function(e){e.preventDefault();window.__playIntro(null)};
