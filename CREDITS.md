@@ -19,6 +19,8 @@ Todos os modelos foram otimizados para celular com **gltf-transform** (meshopt, 
 - **ScatteringSkull** — Vladimir Petkovic — CC0
 - **AntiqueCamera** — Maximillan Kamps — CC0
 
+- **Fox** (cães zumbis) — PixelMannen (CC0), rig e animação por tomkranis (CC BY 4.0), conversão glTF por @AsoboStudio e @scurest (CC BY 4.0)
+
 ## Personagens Mixamo (via exemplos do three.js, github.com/mrdoob/three.js)
 - **Soldier** (protagonista) e **X Bot** (manequins) — Adobe Mixamo; uso conforme os termos do Mixamo.
 

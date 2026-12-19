@@ -15,6 +15,16 @@ Referências de design (só o espírito, nenhum asset/marca): **Silent Hill** (n
 - **Câmeras** (V): 3ª pessoa (ombro) → 1ª pessoa → clássica fixa por cômodo.
 - **Performance**: qualidade adaptativa por FPS (pixel ratio, bloom, sombras, feixe), meshopt + WebP ≤1024, paredes/livros instanciados, ~15 MB de assets.
 
+## Sobrevivência (v3)
+- **Dificuldade**: Fácil, Normal, Difícil e Pesadelo (dano, vida e velocidade dos inimigos, munição, auto-mira e frequência de sustos).
+- **Capítulos**: cada checkpoint desbloqueia um capítulo no menu (Chegada, Chave de Bronze, Casa Acorda, Ala de Prata, Cofre, Patriarca).
+- **Furtividade**: 🤫 / C anda agachado e em silêncio; zumbis adormecidos no chão só acordam com barulho (corrida, tiro) ou se você passar perto andando normal.
+- **Cães zumbis** que pulam pela janela, quebrando o vidro, no corredor norte (após ligar a energia) e no sul (após a chave de prata).
+- **Chefe final — O Patriarca**: bloqueia a garagem, investe contra você e fica atordoado ao bater na parede (dano dobrado); fase 2 abaixo de 50%.
+- **Sangue ao atirar**: spray na direção do tiro, névoa, respingos na parede e rastro de gotas dos feridos.
+- **Sustos aleatórios**: corvos que batem e racham as janelas, blecaute, porta batendo, passos no andar de cima, telefone tocando, caixinha de música, vulto.
+- **Trilha de suspense em camadas** (pad dissonante, cordas em tremolo na perseguição, tambores do chefe, reverb), lanterna mais clara e cozinha detalhada (pia, panelas, facas, carcaça, moscas).
+
 ## Controles
 - **Celular**: joystick (empurre até a borda para correr), arraste para olhar, PEGAR/USAR, ATIRAR (segure para mirar), LANTERNA, MOCHILA + atalhos ⏱ câmera lenta, ↺ 180°, ⟳ recarregar, 🗺 mapa, 🎥 câmera.
 - **PC**: WASD + Shift, arrastar o mouse, clique/Espaço atira, botão direito mira, E usar, R recarregar, F lanterna, V câmera, M mapa, I mochila, Q 180°, B câmera lenta.
