@@ -46,7 +46,19 @@ grade=new ShaderPass({uniforms:{tDiffuse:{value:null},t:{value:0},sat:{value:.82
   c*=clamp(1.-r*vig,0.,1.);c+=(h(v*vec2(1213.,1717.)+fract(t))-.5)*grain*(.3+sqrt(max(l,0.)));
   gl_FragColor=vec4(max(c,0.),1.);}`});
 composer.addPass(grade);composer.addPass(new OutputPass())}
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(composer)composer.setSize(innerWidth,innerHeight)});
+/* Landscape/portrait: FOV vertical compensa o aspecto (retrato enxerga mais, deitado não distorce) */
+let baseFov=62;
+const fitFov=(base,aspect)=>aspect<.75?base+12:aspect<1?base+7:aspect>1.9?base-3:base;
+function applyFov(){camera.fov=fitFov(baseFov,camera.aspect);camera.updateProjectionMatrix()}
+function applyViewport(){camera.aspect=innerWidth/innerHeight;renderer.setSize(innerWidth,innerHeight);
+ if(composer)composer.setSize(innerWidth,innerHeight);applyFov();
+ document.body.classList.toggle('landscape',innerWidth>innerHeight);
+ document.body.classList.toggle('portrait',innerWidth<=innerHeight)}
+addEventListener('resize',applyViewport);
+addEventListener('orientationchange',()=>{input.x=input.y=0;const st=$('stick');if(st)st.style.transform='';
+ setTimeout(applyViewport,60);setTimeout(applyViewport,350)});
+if(window.visualViewport)visualViewport.addEventListener('resize',applyViewport);
+applyViewport();
 
 /* ================= Texturas e materiais ================= */
 const TL=new THREE.TextureLoader(),TX={};
@@ -378,7 +390,7 @@ const silTex=canvasTex(128,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#0503
  g.beginPath();g.moveTo(20,256);g.quadraticCurveTo(22,120,64,104);g.quadraticCurveTo(106,120,108,256);g.fill()});
 const sil=plane(WIN.w*.75,WIN.h*.9,new THREE.MeshBasicMaterial({map:silTex,transparent:true}),WIN.p.x,WIN.p.y-.1,WIN.p.z+.03,0,OUT);sil.visible=false;
 function setWorld(w){const out=w==='out';IN.visible=!out;OUT.visible=out;scene.fog=out?FOG_OUT:FOG_IN;moon.userData.base=out?.75:.12;hemi.intensity=out?.22:.3;
- camera.fov=out?52:62;camera.updateProjectionMatrix();if(AC)rainG.gain.setTargetAtTime(out?.16:.035,AC.currentTime,.4);
+ baseFov=out?52:(camMode===2?55:camMode===1?70:62);applyFov();if(AC)rainG.gain.setTargetAtTime(out?.16:.035,AC.currentTime,.4);
  if(P.model)P.model.visible=!out&&camMode!==1;fireLight.intensity=out?0:9;carSpot.intensity=out?95:0;cone.visible=!out&&Q.cone}
 
 /* ================= Carregamento GLB (meshopt + webp, ver CREDITS.md) ================= */
@@ -718,7 +730,7 @@ $('cineSkip').addEventListener('click',()=>stopCine(true));$('cineSkip').addEven
 function toggleLight(){if(state.mode!=='play')return;P.light=!P.light;tone(P.light?1200:700,.05,'square',.05)}
 const CAMN=['3ª pessoa','1ª pessoa','câmera clássica'];
 function cycleCam(){camMode=(camMode+1)%3;cls.key='';if(P.model)P.model.visible=camMode!==1;if(vgun)vgun.visible=camMode===1;$('cross').style.display=camMode===2?'none':'';
- camera.fov=camMode===2?55:camMode===1?70:62;camera.updateProjectionMatrix();if(camMode===1)lookYaw=P.yaw;say('Câmera: '+CAMN[camMode],1300)}
+ baseFov=camMode===2?55:camMode===1?70:62;applyFov();if(camMode===1)lookYaw=P.yaw;say('Câmera: '+CAMN[camMode],1300)}
 function quickTurn(){if(state.mode!=='play'||turnT>0)return;turnT=.28;turnFrom=camMode===2?P.yaw:lookYaw}
 const BT={on:0,charge:1};
 function bulletTime(){if(state.mode!=='play'||BT.on>0)return;if(BT.charge<1){say('Câmera lenta recarregando…',1200);return}BT.on=4.5;BT.charge=0;tone(80,1,'sine',.2,-40);if(window.__music&&window.__music.el)window.__music.el.playbackRate=.7}
@@ -812,7 +824,7 @@ function updCamera(dt){const p=P.pos;let sx=0,sz=0;if(shake>0){shake=Math.max(0,
  if(camMode===1){const bob=P.speed>0?Math.sin(TT*P.speed*3.3)*.035:0;camera.position.set(p.x+sx,1.62+bob-(P.dead?Math.min(1.3,P.dead*1.4):0),p.z+sz);
   camera.rotation.set(pitch+P.recoil*.06,lookYaw+PI,P.dead?Math.min(.6,P.dead*.5):0,'YXZ');
   if(vgun){vgun.position.set(.19+Math.sin(TT*P.speed*1.65)*.008,-.2+Math.abs(Math.sin(TT*P.speed*1.65))*.008,-.42+P.recoil*.05);vgun.rotation.x=P.recoil*.25}}
- else if(camMode===0){const fx=Math.sin(lookYaw),fz=Math.cos(lookYaw),rx=-fz,rz=fx,aim=P.aimT>0||aimHold,dist=aim?1.85:2.9,side=aim?.6:.48;
+ else if(camMode===0){const fx=Math.sin(lookYaw),fz=Math.cos(lookYaw),rx=-fz,rz=fx,aim=P.aimT>0||aimHold,dist=(aim?1.85:2.9)*(camera.aspect>1.4?1.12:1),side=aim?.6:.48;
   const hx=p.x+rx*.2,hz=p.z+rz*.2;let cx=p.x-fx*dist+rx*side,cz=p.z-fz*dist+rz*side;const k=camClip(hx,hz,cx,cz);cx=hx+(cx-hx)*k;cz=hz+(cz-hz)*k;
   camT.set(cx+sx,1.68-pitch*.8,cz+sz);camera.position.lerp(camT,1-Math.pow(glide>0?.05:.00002,dt));
   camera.lookAt(p.x+fx*6+rx*side*.5,1.42+pitch*5,p.z+fz*6+rz*side*.5)}
@@ -914,7 +926,7 @@ let heart=0;
 
 /* ================= Loop ================= */
 function step(dt){TT+=dt;if(grade)grade.uniforms.t.value=TT;const w=dt*(BT.on>0?.35:1);ambient(w);updCar(w);
- if(state.mode==='preview'){const a=TT*.45;camera.position.set(FX+Math.sin(a)*3.1,1.55,FZ+2.6+Math.cos(a)*3.1);camera.lookAt(FX,1.05,FZ+2.6);previewLight.position.set(camera.position.x,2.1,camera.position.z);
+ if(state.mode==='preview'){const a=TT*.45,pd=camera.aspect<1?4.3:3.1;camera.position.set(FX+Math.sin(a)*pd,1.55,FZ+2.6+Math.cos(a)*pd);camera.lookAt(FX,1.05,FZ+2.6);previewLight.position.set(camera.position.x,2.1,camera.position.z);
   if(P.mixer)P.mixer.update(dt);if(P.model){P.model.position.copy(P.pos);P.model.rotation.y=PI+Math.sin(TT*.45)*.35}}
  if(state.mode==='title'){const a=Math.sin(TT*.045)*.45,d=14+9/Math.max(.45,camera.aspect);camera.position.set(Math.sin(a)*d+1,2.6+Math.sin(TT*.13)*.5,-147+Math.cos(a)*d);camera.lookAt(0,7.2,-166)}
  if(cine.on){cine.t+=dt;cine.fn(cine.t,dt);if(cine.t>=cine.dur)stopCine(false)}
@@ -939,4 +951,4 @@ window.__dbg={P,state,get enemies(){return enemies},get items(){return items},wx
  step:(s,dt=1/30)=>{for(let i=0;i<s/dt;i++)step(dt)},render,tp:(tx,ty,yaw)=>{P.pos.set(wx(tx),0,wz(ty));if(yaw!=null){P.yaw=lookYaw=yaw}},
  cam:m=>{while(camMode!==m)cycleCam()},look:(y,p=0)=>{lookYaw=y;pitch=p},aim:v=>{aimHold=v},fire,interact,setPower,openDoors,escape,arrival,lightning,showGhost,tier:t=>{Q.tier=t;applyTier()},
  play:()=>{resetWorld(null);state.introDone=true;setWorld('in');state.mode='play';document.body.classList.add('play');$('start').classList.add('hidden');objective()},
- win:WIN,winLit,sil,chooseCharacter,setPreview,get charChoice(){return charChoice},code:c=>{code=c;tryCode()},endingId};
+ win:WIN,winLit,sil,fitFov,applyViewport,get baseFov(){return baseFov},chooseCharacter,setPreview,get charChoice(){return charChoice},code:c=>{code=c;tryCode()},endingId};

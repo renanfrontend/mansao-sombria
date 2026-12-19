@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert';import fs from 'fs';
-const src=fs.readFileSync(new URL('../game.js',import.meta.url),'utf8');
+const src=fs.readFileSync(new URL('../js/game.js',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 // blend targets (mesma fórmula do animatePlayer)
 const blend=s=>({idle:clamp(1-s/.9,0,1),walk:clamp(s/1.1,0,1)*(1-clamp((s-2.7)/1.3,0,1)),run:clamp((s-2.7)/1.3,0,1)});
@@ -32,3 +33,17 @@ test('fogo shader + brasas + fumaça presentes, sem cones',()=>{
  assert.doesNotMatch(src,/ConeGeometry\(\.07/)});
 test('sem speechSynthesis (uma voz só)',()=>{assert.doesNotMatch(src,/speechSynthesis/)});
 test('context lost tratado',()=>{assert.match(src,/webglcontextlost/);assert.match(src,/webglcontextrestored/)});
+test('landscape: FOV compensa aspecto sem distorcer',()=>{
+ const fitFov=(base,a)=>a<.75?base+12:a<1?base+7:a>1.9?base-3:base;
+ assert.equal(fitFov(62,412/915),74);          // retrato A15: enxerga mais
+ assert.equal(fitFov(62,915/412),59);          // deitado: levemente mais fechado
+ assert.equal(fitFov(62,16/9),62);             // PC intacto
+ assert.match(src,/function applyViewport/);assert.match(src,/orientationchange/);
+ assert.match(src,/visualViewport/);assert.match(src,/classList\.toggle\('landscape'/);
+ assert.doesNotMatch(src,/camera\.fov=camMode/);});
+
+test('landscape: CSS reposiciona HUD/controles/menu e dica de girar',()=>{
+ assert.match(html,/@media \(orientation:landscape\) and \(max-height:600px\)/);
+ assert.match(html,/#rotateTip/);assert.match(html,/Gire o celular/);
+ assert.match(html,/safe-area-inset-left/);assert.match(html,/100dvh/);
+ assert.match(html,/#start\{flex-direction:row/);});
