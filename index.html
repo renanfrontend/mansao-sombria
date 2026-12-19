@@ -289,9 +289,15 @@ let modelsReady=false,enemyProto=null,enemyClips=[];
 const GLB={player:'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/main/2.0/CesiumMan/glTF-Binary/CesiumMan.glb',
  enemyFallback:'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/main/2.0/RiggedFigure/glTF-Binary/RiggedFigure.glb'};
 function loadGLB(url){return new Promise((res,rej)=>loader.load(url,res,undefined,rej))}
-async function loadLocalGLB(name){const r=await fetch('assets/models/'+name+'.glb.b64');
- if(!r.ok)throw new Error(name+' HTTP '+r.status);
- const bin=atob((await r.text()).replace(/\s/g,''));
+async function loadLocalGLB(name){
+ let text='';
+ const r=await fetch('assets/models/'+name+'.glb.b64');
+ if(r.ok)text=await r.text();
+ else{ /* modelos grandes vêm em partes .part00, .part01, ... */
+  for(let i=0;;i++){const pr=await fetch('assets/models/'+name+'.glb.b64.part'+String(i).padStart(2,'0'));
+   if(!pr.ok){if(i===0)throw new Error(name+' HTTP '+pr.status);break}
+   text+=await pr.text()}}
+ const bin=atob(text.replace(/\s/g,''));
  const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
  return new Promise((res,rej)=>loader.parse(bytes.buffer,'',res,rej))}
 /* Normaliza modelo: escala para altura/largura alvo, centra XZ e apoia no chão (y=baseY) */
