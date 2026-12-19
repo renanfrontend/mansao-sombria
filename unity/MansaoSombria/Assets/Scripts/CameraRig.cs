@@ -10,7 +10,8 @@ namespace MansaoSombria {
     GameManager.I.Say("Câmera: " + (Mode == CamMode.Third ? "3ª pessoa" : Mode == CamMode.First ? "1ª pessoa" : "clássica"), 1.3f); }
    if (Input.GetKeyDown(KeyCode.Q)) turn = 180; if (turn > 0) { float s = Mathf.Min(turn, dt * 640); turn -= s; Yaw += s; }
    if (Mode != CamMode.Classic) { Yaw += Input.GetAxis("Mouse X") * 2.2f; Pitch = Mathf.Clamp(Pitch - Input.GetAxis("Mouse Y") * 2f, Mode == CamMode.First ? -65 : -25, Mode == CamMode.First ? 65 : 30); }
-   var head = player.position + Vector3.up * 1.62f; var rot = Quaternion.Euler(Pitch, Yaw, 0);
+   var pc = player.GetComponent<PlayerController>();
+   var head = player.position + Vector3.up * (pc ? pc.EyeHeight : 1.62f); var rot = Quaternion.Euler(Pitch, Yaw, 0);
    if (Mode == CamMode.First) transform.SetPositionAndRotation(head, rot);
    else if (Mode == CamMode.Third) { bool aim = Input.GetMouseButton(1);
     var want = head - rot * Vector3.forward * (aim ? 1.85f : 2.9f) + Quaternion.Euler(0, Yaw, 0) * Vector3.right * (aim ? .6f : .48f); var dir = want - head;

@@ -33,6 +33,9 @@ namespace MansaoSombria {
    Box(MapData.W2(4.5f, 1) + new Vector3(0, 1.3f, -T / 2 + .32f), new Vector3(2.6f, .14f, .62f), marble, "Lareira");
    Light("Lareira", MapData.W2(4.5f, 1) + new Vector3(0, .75f, 0), 9, 2.2f, new Color(1, .48f, .16f), true);
    foreach (var x in new[] { 2f, 11.5f, 13.7f, 21.5f, 31f, 35f }) Box(MapData.W2(x, 1) + new Vector3(0, 1.8f, -T / 2 + .02f), new Vector3(1.3f, 2.1f, .02f), glass, "Janela");
+   // Janelas dos corredores (cães zumbis e corvo da Sobrevivência v3): norte olhando p/ +z, sul p/ -z.
+   foreach (var x in new[] { 20f, 35f }) { var w = Box(MapData.W2(x, 7) + new Vector3(0, 1.8f, -T / 2 + .02f), new Vector3(1.3f, 2.1f, .02f), glass, "Janela"); w.transform.rotation = Quaternion.Euler(0, 0, 0); }
+   foreach (var x in new[] { 2f, 17f }) { var w = Box(MapData.W2(x, 17) + new Vector3(0, 1.8f, T / 2 - .02f), new Vector3(1.3f, 2.1f, .02f), glass, "Janela"); w.transform.rotation = Quaternion.Euler(0, 180, 0); }
    foreach (var p in new[] { new Vector2(3.6f, 3.2f), new Vector2(20, 7.5f), new Vector2(12, 3), new Vector2(20, 16.5f) }) Light("Chandelier", MapData.W2(p.x, p.y) + Vector3.up * (WH - .75f), 12, 1.6f, new Color(1, .72f, .4f), false);
    // Itens e documentos (mesmas posições da web)
    Item(2.1f,4.6f,Interactable.Kind.Doc,doc:"note");Item(1.4f,10.9f,Interactable.Kind.BronzeKey);Item(8f,7.7f,Interactable.Kind.Ammo,amount:6);Item(9f,13.4f,Interactable.Kind.Herb);Item(11.9f,3.5f,Interactable.Kind.Fuse);Item(12.4f,3.75f,Interactable.Kind.Doc,doc:"d1");Item(18f,17.2f,Interactable.Kind.Ammo,amount:6);Item(37.3f,13.4f,Interactable.Kind.SilverKey);Item(28.3f,13.4f,Interactable.Kind.Herb);Item(31.2f,21.5f,Interactable.Kind.Ammo,amount:8);Item(16.9f,12.15f,Interactable.Kind.Doc,doc:"d2");Item(19f,19.75f,Interactable.Kind.Doc,doc:"d3");Item(20.6f,3.1f,Interactable.Kind.Doc,doc:"carta");Item(29.6f,11f,Interactable.Kind.Doc,doc:"jornal");Item(7.6f,22.2f,Interactable.Kind.Pills);Item(31.2f,19.7f,Interactable.Kind.Pills);Item(14.5f,20.5f,Interactable.Kind.Ammo,amount:6);
@@ -40,18 +43,19 @@ namespace MansaoSombria {
    var player = new GameObject("Jogador"); player.transform.SetPositionAndRotation(MapData.W2(2.4f, 3) + Vector3.up * .1f, Quaternion.Euler(0, 90, 0));
    var cc = player.AddComponent<CharacterController>(); cc.height = 1.8f; cc.radius = .34f; cc.center = Vector3.up * .9f;
    Model(player.transform, "soldier.glb", 1.8f, true, new Color(.4f, .38f, .32f));
-   var fl = Light("Lanterna", Vector3.zero, 26, 3.2f, new Color(1, .93f, .82f), true); fl.type = LightType.Spot; fl.spotAngle = 50; fl.shadows = LightShadows.Soft;
+   var fl = Light("Lanterna", Vector3.zero, 32, 4.6f, new Color(1, .96f, .88f), true); fl.type = LightType.Spot; fl.spotAngle = 57; fl.shadows = LightShadows.Soft;
    fl.transform.SetParent(player.transform, false); fl.transform.localPosition = new Vector3(.15f, 1.4f, .3f);
    player.AddComponent<PlayerController>();
    var cam = new GameObject("Main Camera") { tag = "MainCamera" }; var c0 = cam.AddComponent<Camera>(); c0.nearClipPlane = .05f; c0.fieldOfView = 62;
-   cam.AddComponent<AudioListener>(); cam.AddComponent<CameraRig>(); cam.AddComponent<HorrorAudio>();
+   cam.AddComponent<AudioListener>(); cam.AddComponent<CameraRig>(); cam.AddComponent<HorrorAudio>(); cam.AddComponent<SurvivalDirector>();
    RenderSettings.ambientLight = new Color(.05f, .06f, .08f); RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogColor = new Color(.02f, .03f, .05f); RenderSettings.fogDensity = .055f;
    // Inimigos: zumbis (Sketchfab) e manequins (Xbot) — mesma lista da web
-   foreach (var (t, x, y) in new[] { ('z', 17f, 7.5f), ('z', 30f, 8f), ('z', 13f, 16.5f), ('z', 25f, 16.5f), ('z', 37f, 11f), ('z', 22f, 20.5f), ('z', 23f, 4.2f), ('m', 9f, 16.5f), ('m', 34f, 19.8f) }) {
+   var spawns = new[] { ('z', 17f, 7.5f), ('z', 30f, 8f), ('z', 13f, 16.5f), ('z', 25f, 16.5f), ('z', 37f, 11f), ('z', 22f, 20.5f), ('z', 23f, 4.2f), ('m', 9f, 16.5f), ('m', 34f, 19.8f) };
+   for (int idx = 0; idx < spawns.Length; idx++) { var (t, x, y) = spawns[idx]; // idx 0/2/4/6 = adormecidos (SLEEP)
     var e = new GameObject(t == 'z' ? "Zumbi" : "Manequim"); e.transform.position = MapData.W2(x, y) + Vector3.up * .1f;
     var ec = e.AddComponent<CharacterController>(); ec.height = 1.8f; ec.radius = .34f; ec.center = Vector3.up * .9f;
     if (t == 'z') Model(e.transform, "zombie.glb", 1.85f, false, new Color(.55f, .55f, .5f)); else Model(e.transform, "xbot.glb", 1.8f, false, new Color(.85f, .7f, .6f), "idle", "walk", "run");
-    e.AddComponent<EnemyAI>().Kind = t == 'z' ? EnemyAI.Type.Zombie : EnemyAI.Type.Mannequin; }
+    var ai = e.AddComponent<EnemyAI>(); ai.Kind = t == 'z' ? EnemyAI.Type.Zombie : EnemyAI.Type.Mannequin; ai.Index = idx; }
    // Props GLB reais (Sketchfab/Khronos) com colisão aproximada
    Prop("car.glb", 33, 3, 95, 4.6f, 0, 0, new Vector3(2, 1.4f, 4.6f)); Prop("living-room.glb", 25.6f, 12, 90, 5.2f, 0, 0, new Vector3(2.2f, 1, 4.6f));
    Prop("sofa.glb", 4.5f, 3.5f, 180, 2.3f, 0, 0, new Vector3(2.3f, 1, 1)); Prop("corset.glb", 8.8f, 10.9f, -30, 0, 1.7f); Prop("camera.glb", 18, 1.6f, 35, 0, 1.7f);
