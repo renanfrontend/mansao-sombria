@@ -583,7 +583,7 @@ function itemMesh(d){const g=new THREE.Group();let m=new THREE.Group();
  else if(d.k==='fuse'){cy(0,.05,0,.04,.04,.18,std({color:0xb91c1c,roughness:.4}),m).rotation.z=PI/2;[-.1,.1].forEach(x=>cy(x,.05,0,.045,.045,.03,MAT.brass,m).rotation.z=PI/2)}
  else if(d.k==='doc'){const p=plane(.21,.28,std({map:paperTex,roughness:1}),0,.005,0,-PI/2,m);p.rotation.z=Math.random()-.5}
  else if(d.k==='pills'){cy(0,.07,0,.035,.035,.12,std({color:0xe8e4da,roughness:.4}),m);cy(0,.14,0,.037,.037,.03,std({color:0xa01818}),m)}
- else if(d.k==='weapon'||d.k==='wammo'){m.add(makeWeaponMesh(d.w));m.rotation.y=.6;if(d.k==='wammo')m.scale.setScalar(.7)}
+ else if(d.k==='weapon'||d.k==='wammo'){m.add(makeWeaponMesh(d.k==='wammo'?'ammo':d.w));m.rotation.y=.6;if(d.k==='wammo')m.scale.setScalar(.9)}
  else{bx(0,.08,0,.26,.16,.16,std({color:0x3a4250,roughness:.6}),m);for(let i=0;i<4;i++)cy(-.08+i*.055,.19,0,.012,.012,.06,MAT.brass,m,6)}
  g.add(m);const s=new THREE.Sprite(glintMat);s.scale.setScalar(.32);s.position.y=.28;g.add(s);g.userData.s=s;
  g.position.set(wx(d.tx),d.y||.01,wz(d.ty));IN.add(g);return g}
@@ -825,7 +825,21 @@ function makeWeaponMesh(kind){const g=new THREE.Group();
   cy(0,.02,.22,.018,.03,.34,dark,g,10).rotation.x=PI/2;bx(0,-.1,-.02,.05,.12,.07,dark,g,false);
   mesh(new THREE.SphereGeometry(.028,10,8),new THREE.MeshBasicMaterial({color:0xffa028}),0,.02,.4,g,false)}
  else return makeGun();
- g.userData.muzzle=new V3(0,.03,kind==='flame'?.42:.45);return g}
+ g.userData.muzzle=new V3(0,.03,kind==='flame'?.42:.45);
+ const wm=WEAPON_MODELS[kind];if(wm)load(wm.file).then(gl=>{const m=gl.scene.clone(true);
+  const bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new V3()),ct=bb.getCenter(new V3());
+  const wrap=new THREE.Group();m.position.sub(ct);wrap.add(m);
+  const ax=sz.x>=sz.y&&sz.x>=sz.z?'x':sz.y>=sz.z?'y':'z';
+  if(ax==='x')wrap.rotation.y=PI/2;else if(ax==='y')wrap.rotation.x=PI/2;
+  const sc=wm.len/Math.max(sz.x,sz.y,sz.z);wrap.scale.setScalar(sc);
+  wrap.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;
+   [].concat(o.material).forEach(x=>{if(x&&'envMapIntensity'in x)x.envMapIntensity=1.1})}});
+  g.children.slice().forEach(c=>g.remove(c));g.add(wrap);
+  g.userData.muzzle=new V3(0,.03,wm.len/2)}).catch(()=>{});
+ return g}
+const WEAPON_MODELS={knife:{file:'weapon-knife',len:.36},bat:{file:'weapon-bat',len:.82},
+ shotgun:{file:'weapon-shotgun',len:.98},winchester:{file:'weapon-winchester',len:1.08},
+ flame:{file:'weapon-flame',len:.85},ammo:{file:'weapon-ammo',len:.34}};
 let viewArms=null;
 function buildViewArms(){const g=new THREE.Group();
  const sleeve=std({color:charChoice==='soldier'?0x2e3a2a:0x24304a,roughness:.9}),
