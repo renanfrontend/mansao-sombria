@@ -149,3 +149,8 @@ test('colisão robusta: depenetrate, substep fino, câmera .28',()=>{
 test('zumbis: sway, burn DoT, separação',()=>{
  assert.match(src,/e\.burn/);assert.match(src,/rotation\.z=Math\.sin\(TT\*2\.1/);
  assert.match(src,/sd<\.75/)});
+test('armas GLB reais substituem procedural com fallback',()=>{
+ for(const f of['weapon-knife','weapon-bat','weapon-shotgun','weapon-winchester','weapon-flame','weapon-ammo'])
+  assert.match(src,new RegExp("file:'"+f+"'"));
+ assert.match(src,/WEAPON_MODELS/);assert.match(src,/Box3\(\)\.setFromObject/);
+ assert.match(src,/d\.k==='wammo'\?'ammo'/);assert.match(src,/\.catch\(\(\)=>\{\}\)/)}); 

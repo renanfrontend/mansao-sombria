@@ -64,3 +64,11 @@ Walking, sem ataque); o mini-chefe O Açougueiro usa clone do zumbi + avental/cu
 Atribuição aos autores acima conforme CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/). Modelos modificados
 (otimização, decimação e renomeação de clips/ossos) a partir dos originais.
+
+## Armas (Sketchfab, CC BY 4.0, em `assets/models/weapon-*.glb`)
+- **Tactical Knife** — lunea — CC BY 4.0 (`weapon-knife.glb`)
+- **Baseball Bat** — DVLT — CC BY 4.0 (`weapon-bat.glb`)
+- **Remington 870 Shotgun** — Andrei Milin — CC BY 4.0 (`weapon-shotgun.glb`)
+- **Winchester Model 1873** — Tuuttipingu — CC BY 4.0 (`weapon-winchester.glb`)
+- **Apocalyptic Flamethrower** — Nazareno_rojas — CC BY 4.0 (`weapon-flame.glb`)
+- **Ammo Set** — Guy in a Poncho — CC BY 4.0 (`weapon-ammo.glb`, cartuchos/munição)
