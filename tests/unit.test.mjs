@@ -101,7 +101,7 @@ test('movimento: pés no chão, sem levitar/deslizar',()=>{
 test('colisão: cápsula maior, câmera não atravessa parede, near plane',()=>{
  assert.match(src,/moveCircle\(p\.pos,p\.vel\.x\*dt,p\.vel\.z\*dt,\.36\)/);
  assert.match(src,/collides\(x,z,\.3\)/);
- assert.match(src,/collides\(camera\.position\.x,camera\.position\.z,\.28\)/);
+ assert.match(src,/collides\(camera\.position\.x,camera\.position\.z,\.34\)/);
  assert.match(src,/PerspectiveCamera\(62,innerWidth\/innerHeight,\.12,700\)/)});
 test('luzes: lustres reais, abajures e postes na entrada',()=>{
  assert.match(src,/gateLamps/);assert.match(src,/lampLights/);
@@ -142,9 +142,9 @@ test('armas: 6 armas, pickups pelo caminho, troca e munição',()=>{
 test('primeira pessoa: viewmodel com braços, ADS, FOV 76',()=>{
  assert.match(src,/buildViewArms/);assert.match(src,/camMode===1\?76/);
  assert.match(src,/P\.ads/);assert.match(src,/refreshWeapon/)});
-test('colisão robusta: depenetrate, substep fino, câmera .28',()=>{
+test('colisão robusta: depenetrate, substep fino, câmera .3',()=>{
  assert.match(src,/function depenetrate/);assert.match(src,/\/\.025/);
- assert.match(src,/depenetrate\(camera\.position,\.28\)/);
+ assert.match(src,/depenetrate\(camera\.position,\.3\)/);
  assert.match(src,/separação|pd<\.72/)});
 test('zumbis: sway, burn DoT, separação',()=>{
  assert.match(src,/e\.burn/);assert.match(src,/rotation\.z=Math\.sin\(TT\*2\.1/);
@@ -159,7 +159,7 @@ test('RE: máquina de escrever consome fita de tinta para salvar',()=>{
 test('RE: baú de itens guarda e retira',()=>{
  assert.match(src,/BAÚ DE ITENS/);assert.match(src,/function renderBox/)});
 test('RE: transição de porta estilo clássico',()=>{
- assert.match(src,/doorFx/);assert.match(src,/function doorTransition/);assert.match(html,/game\.js\?v=re1/)});
+ assert.match(src,/doorFx/);assert.match(src,/function doorTransition/);assert.match(html,/game\.js\?v=re2/)});
 test('RE: zumbi agarra com quick-time para escapar',()=>{
  assert.match(src,/ELE TE AGARROU/);assert.match(src,/function grabTap/);assert.match(src,/A mordida pegou/)});
 test('RE: estado FINE/CAUTION/DANGER sem barra de vida chamativa',()=>{
@@ -170,3 +170,14 @@ test('RE: puzzle do medalhão na estátua e documento da Companhia',()=>{
  assert.match(src,/Medalhão do Patriarca/);assert.match(src,/statueDone/);assert.match(src,/Companhia Vela Negra/)});
 test('RE: save persiste fitas, ervas, medalhão e baú',()=>{
  assert.match(src,/ink:P\.ink/);assert.match(src,/box:RE\.box/);assert.match(src,/medallion:P\.medallion/)});
+test('loco: corpo deitado assentado pela bbox, pose idle congelada',()=>{
+ assert.match(src,/function groundBody/);assert.match(src,/Box3\(\)\.setFromObject/);
+ assert.match(src,/e\.idleAct\.setEffectiveWeight\(1\)/)});
+test('loco: virar sem skating reduz passo com destino atrás',()=>{
+ assert.match(src,/tank turn suave/);assert.match(src,/diff>1\.9/)});
+test('clipping: câmera encurta distância em vez de atravessar parede',()=>{
+ assert.match(src,/for\(const f of\[1,\.72,\.5,\.32,\.16\]\)/)});
+test('clipping: arma 1ª pessoa recua/esconde perto de parede, near curto',()=>{
+ assert.match(src,/camera\.near=\.05/);assert.match(src,/vgun\.visible=d>\.22/)});
+test('clipping: cadeiras têm colisão',()=>{
+ assert.match(src,/cadeiras com colisão/);assert.match(src,/addCol\(wx\(tx\),wz\(ty\),\.62,\.62\)/)});
