@@ -1415,3 +1415,164 @@ window.__dbg={P,state,get enemies(){return enemies},get items(){return items},wx
  win:WIN,winLit,sil,fitFov,applyViewport,get baseFov(){return baseFov},chooseCharacter,setPreview,get charChoice(){return charChoice},code:c=>{code=c;tryCode()},endingId};
 
 Object.assign(window.__dbg,{dif:k=>{DIFF=k},DF,sneak:toggleSneak,dog:dogFrom,boss:spawnBoss,crow:()=>crowStrike(nearWindow(30,false)),bossObj:()=>BOSS,ev:()=>EV,musicBox,CROUCH,mini:spawnMini,miniObj:()=>MINI,models:()=>({boss:!!BOSSP,crow:!!CROWP,dog:!!DOGP}),ground:()=>({y:P.model?P.model.position.y:null,gy:P.groundY||0,speed:P.speed,real:P.realSpeed||0}),loco:{collides,moveCircle,depenetrate},weapons:()=>({cur:P.weapon,owned:P.weapons,wammo:P.wammo}),giveWeapon:k=>{P.weapons[k]=true;if(WEAPONS[k].ammo)P.wammo[k]=[WEAPONS[k].mag,60];P.weapon=k;refreshWeapon()},cycleWeapon,tierInfo:()=>({tier:Q.tier,fogIn:FOG_IN.density,fogOut:FOG_OUT.density,flies:Q.tier===0?12:30,osc:SM?SM.osc:null,mists:mists.length,smoke:fireSmoke.filter(x=>x.visible).length})});
+
+/* ================= Resident Evil survival: slots, ervas, máquina de escrever, baú, porta, agarrão ================= */
+P.ink=1;P.redHerbs=0;P.mixedHerbs=0;P.medallion=false;P.grab=null;
+const RE={slots:8,box:{herbs:0,pills:0,redHerbs:0,mixedHerbs:0,ink:0,ammo:0},doorCd:0,lastTile:'',heart2:0,statueDone:false};
+DOCS.ordem={t:'Ordem de serviço — Companhia Vela Negra',b:'ORDEM Nº 13 — CONFIDENCIAL\nAos zeladores da Mansão Vale:\n1. Nunca acender todas as luzes ao mesmo tempo.\n2. Os espécimes dormem no escuro. Não os acorde.\n3. Em caso de fuga, tranque as portas de bronze e de prata e destrua este documento.\n— Direção, Companhia Vela Negra'};
+DOCS.placa={t:'Placa da estátua',b:'“Ao patriarca, que trocou a luz da família pela escuridão eterna.\nQuem devolver o medalhão ao meu peito herdará o que guardo.”'};
+ITEMS.push(
+ {id:'redherb',k:'redherb',tx:14.6,ty:4.5,y:.83,name:'Erva vermelha'},
+ {id:'redherb2',k:'redherb',tx:33.4,ty:20.6,name:'Erva vermelha'},
+ {id:'ink',k:'ink',tx:12.2,ty:2.2,y:.83,name:'Fita de tinta'},
+ {id:'ink2',k:'ink',tx:26.2,ty:11.2,y:.83,name:'Fita de tinta'},
+ {id:'ink3',k:'ink',tx:7.8,ty:20.6,y:.95,name:'Fita de tinta'},
+ {id:'medallion',k:'medallion',tx:21.5,ty:21.5,name:'Medalhão do Patriarca'},
+ {id:'ordem',k:'doc',tx:36.8,ty:12.2,y:.83,name:'Ordem de serviço'});
+const _itemMesh=itemMesh;itemMesh=function(d){if(d.k==='redherb'||d.k==='ink'||d.k==='medallion'){
+ const g=new THREE.Group(),m=new THREE.Group();
+ if(d.k==='redherb'){cy(0,.1,0,.1,.08,.2,std({color:0x6b3b22}),m);for(let i=0;i<7;i++){const l=mesh(new THREE.ConeGeometry(.05,.3,6),std({color:0xa01818,roughness:.9}),(Math.random()-.5)*.12,.3,(Math.random()-.5)*.12,m,false);l.rotation.z=(Math.random()-.5)*.8}}
+ else if(d.k==='ink'){bx(0,.04,0,.2,.07,.14,std({color:0x14161c,roughness:.5}),m);cy(-.05,.09,0,.035,.035,.03,MAT.white,m,12);cy(.05,.09,0,.035,.035,.03,MAT.white,m,12)}
+ else{const c=mesh(new THREE.CylinderGeometry(.11,.11,.025,24),MAT.brass,0,.05,0,m,false);c.rotation.x=PI/2.4;mesh(new THREE.TorusGeometry(.045,.012,8,18),MAT.brass,0,.16,0,m,false)}
+ g.add(m);const s=new THREE.Sprite(glintMat);s.scale.setScalar(.32);s.position.y=.3;g.add(s);g.userData.s=s;
+ g.position.set(wx(d.tx),d.y||.01,wz(d.ty));IN.add(g);return g}return _itemMesh(d)};
+/* pontos fixos: máquinas de escrever + baús (Biblioteca e Sala de Estar), estátua (Saguão) */
+const TW=[new V3(wx(12.2),0,wz(2.2)),new V3(wx(26.2),0,wz(11.2))],BOX=[new V3(wx(13.4),0,wz(2.2)),new V3(wx(27.4),0,wz(11.2))],STATUE=new V3(wx(3),0,wz(1.6));
+TW.forEach(p=>{const g=grp(p.x,p.z);bx(0,.45,0,1.1,.08,.6,MAT.dark,g);[[-.5,-.25],[.5,-.25],[-.5,.25],[.5,.25]].forEach(([x,z])=>bx(x,.22,z,.06,.45,.06,MAT.dark,g));
+ bx(0,.58,0,.52,.16,.4,std({color:0x1c1e24,metalness:.6,roughness:.4}),g);const pp=plane(.34,.42,std({map:paperTex,roughness:1}),0,.78,-.16,0,g);pp.rotation.x=-.35;
+ for(let r=0;r<3;r++)for(let i=0;i<8;i++)cy(-.18+i*.05,.67,-.08+r*.07,.016,.016,.015,MAT.white,g,8);addCol(p.x,p.z,1.15,.65)});
+BOX.forEach(p=>{const g=grp(p.x,p.z);bx(0,.32,0,.95,.64,.6,MAT.wood,g);bx(0,.68,0,1,.09,.65,MAT.dark,g);bx(0,.5,.31,.16,.2,.03,MAT.brass,g,false);addCol(p.x,p.z,1,.68)});
+{const g=grp(STATUE.x,STATUE.z);bx(0,.5,0,.8,1,.8,std({color:0x6a6f76,roughness:.95}),g);
+ const b=mesh(new THREE.CapsuleGeometry(.3,.85,6,12),std({color:0x7d828a,roughness:.9}),0,1.85,0,g);b.scale.set(1,1,.72);
+ mesh(new THREE.SphereGeometry(.21,16,12),std({color:0x878d95,roughness:.9}),0,2.72,0,g);
+ const hole=mesh(new THREE.CylinderGeometry(.12,.12,.03,24),std({color:0x0a0a0c,roughness:1}),0,2.05,.24,g,false);hole.rotation.x=PI/2;addCol(STATUE.x,STATUE.z,.9,.9)}
+function slotsUsed(){let n=Object.keys(P.weapons).filter(k=>P.weapons[k]).length;
+ if(P.herbs)n++;if(P.redHerbs)n++;if(P.mixedHerbs)n++;if(P.pills)n++;if(P.ink)n++;if(P.reserve)n++;if(P.fuse)n++;if(P.medallion)n++;
+ n+=Object.keys(P.keys).filter(k=>P.keys[k]).length;
+ for(const w of['shotgun','winchester','flame'])if(P.wammo[w][1]>0)n++;return n}
+const condOf=()=>P.hp>55?['FINE','#37d67a']:P.hp>25?['CAUTION','#f5c542']:['DANGER','#ff3b30'];
+/* CSS + overlays RE */
+{const css=document.createElement('style');css.textContent=`
+#cond{font:700 15px Georgia,serif;letter-spacing:.28em;margin:2px 0}
+#cond.danger{animation:condPulse .55s infinite alternate}@keyframes condPulse{from{opacity:1}to{opacity:.35}}
+#reVig{position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.55) 100%)}
+#reGrain{position:fixed;inset:-40px;pointer-events:none;z-index:3;opacity:.05;background-image:repeating-conic-gradient(#fff 0 .0001%,transparent 0 .0002%);animation:grainShift .45s steps(3) infinite}
+@keyframes grainShift{0%{transform:translate(0,0)}33%{transform:translate(-14px,9px)}66%{transform:translate(11px,-13px)}100%{transform:translate(0,0)}}
+#doorFx{position:fixed;inset:0;z-index:30;background:#000;display:none;align-items:center;justify-content:center;perspective:700px}
+#doorFx .door{width:min(46vw,300px);height:min(82vh,560px);background:linear-gradient(90deg,#2a1a10,#4a2e18 45%,#33200f);border:6px solid #17100a;box-shadow:inset 0 0 60px #000,0 0 90px #000;transform-origin:left center;position:relative}
+#doorFx .door:before{content:'';position:absolute;inset:8% 12%;border:3px solid rgba(0,0,0,.55);box-shadow:inset 0 0 30px rgba(0,0,0,.8)}
+#doorFx .knob{position:absolute;right:9%;top:52%;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e8c87a,#8a6a2a)}
+#doorFx.open .door{animation:doorOpen 1.45s ease-in forwards}@keyframes doorOpen{0%{transform:rotateY(0)}35%{transform:rotateY(-14deg)}100%{transform:rotateY(-82deg)}}
+#grabFx{position:fixed;inset:0;z-index:28;display:none;align-items:flex-end;justify-content:center;padding-bottom:16vh;background:radial-gradient(ellipse at center,transparent 30%,rgba(120,0,0,.5) 100%)}
+#grabFx button{font:700 20px Georgia,serif;letter-spacing:.12em;color:#fff;background:rgba(140,10,10,.88);border:2px solid #ffb3ab;border-radius:12px;padding:18px 26px;animation:condPulse .3s infinite alternate}
+.slotGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.slot{border:1px solid #8a744e;background:rgba(20,16,12,.85);border-radius:6px;min-height:44px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.slot.empty{opacity:.28}`;document.head.appendChild(css);
+ const vig=document.createElement('div');vig.id='reVig';document.body.appendChild(vig);
+ const gr=document.createElement('div');gr.id='reGrain';document.body.appendChild(gr);
+ const df=document.createElement('div');df.id='doorFx';df.innerHTML='<div class="door"><div class="knob"></div></div>';document.body.appendChild(df);
+ const gf=document.createElement('div');gf.id='grabFx';gf.innerHTML='<button id="grabBtn">⚠ ELE TE AGARROU!<br>TOQUE RÁPIDO PARA ESCAPAR</button>';document.body.appendChild(gf);
+ $('grabBtn').addEventListener('pointerdown',e=>{e.preventDefault();grabTap()});
+ const hp=$('hpbar');if(hp){hp.style.display='none';const c=document.createElement('div');c.id='cond';c.textContent='FINE';hp.parentNode.insertBefore(c,hp.nextSibling)}
+ const tw=document.createElement('div');tw.id='twM';tw.className='modal hidden';
+ tw.innerHTML='<div class="card"><h3>MÁQUINA DE ESCREVER</h3><div class="small" id="twInfo"></div><button class="play" id="twSave" style="width:100%">SALVAR (usa 1 fita de tinta)</button><button class="play" data-close style="width:100%">SAIR</button></div>';
+ document.body.appendChild(tw);tw.querySelector('[data-close]').addEventListener('click',closeUI);
+ $('twSave').addEventListener('click',()=>{if(P.ink<=0){say('Sem fita de tinta. Encontre outra para salvar.');return}
+  P.ink--;closeUI();save(null);sfx.pick();[0,180,360,560].forEach(t=>setTimeout(()=>noiseB(.05,.14,2600,'bandpass'),t));
+  say('Progresso salvo na máquina de escrever. Fitas restantes: '+P.ink,3600);hud()});
+ const bxm=document.createElement('div');bxm.id='boxM';bxm.className='modal hidden';
+ bxm.innerHTML='<div class="card"><h3>BAÚ DE ITENS</h3><div class="small">Guarde o que não couber na mochila. O conteúdo é o mesmo em todos os baús.</div><div id="boxList"></div><button class="play" data-close style="width:100%">FECHAR</button></div>';
+ document.body.appendChild(bxm);bxm.querySelector('[data-close]').addEventListener('click',closeUI)}
+function renderBox(){const rows=[],B=RE.box;
+ const row=(k,label,have,stored)=>rows.push(`<div class="item"><span><b>${label}</b><br><small>mochila: ${have} • baú: ${stored}</small></span><span>${have?`<button class="use" data-b="put:${k}">GUARDAR</button>`:''} ${stored?`<button class="use" data-b="get:${k}">PEGAR</button>`:''}</span></div>`);
+ row('herbs','🌿 Ervas verdes',P.herbs,B.herbs);row('redHerbs','🌺 Ervas vermelhas',P.redHerbs,B.redHerbs);
+ row('mixedHerbs','🌿🌺 Ervas mistas',P.mixedHerbs,B.mixedHerbs);row('pills','💊 Analgésicos',P.pills,B.pills);
+ row('ink','🎞️ Fitas de tinta',P.ink,B.ink);row('ammo','🔫 Munição de pistola',P.reserve,B.ammo);
+ $('boxList').innerHTML=rows.join('');
+ $('boxList').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const[op,k]=b.dataset.b.split(':');
+  if(op==='put'){const n=k==='ammo'?Math.min(6,P.reserve):1;if(k==='ammo'){P.reserve-=n;B.ammo+=n}else{P[k]--;B[k]++}}
+  else{if(k==='ammo'){const n=Math.min(6,B.ammo);B.ammo-=n;P.reserve+=n}else{B[k]--;P[k]++}}
+  sfx.click();hud();renderBox()})}
+function doorTransition(ms=1500){const df=$('doorFx');if(!df||df.style.display==='flex')return;
+ df.style.display='flex';df.classList.remove('open');void df.offsetWidth;df.classList.add('open');
+ if(AC)creak(P.pos.x,P.pos.z);const prevUi=state.ui;state.ui='__door';
+ setTimeout(()=>{df.style.display='none';df.classList.remove('open');if(state.ui==='__door')state.ui=prevUi},ms)}
+const _openDoors=openDoors;openDoors=function(c){_openDoors(c);doorTransition(1550)};
+function grabTap(){if(!P.grab)return;P.grab.taps++;shake=Math.max(shake,.12);if(navigator.vibrate)navigator.vibrate(25);
+ if(P.grab.taps>=P.grab.need){const e=P.grab.e;P.grab=null;$('grabFx').style.display='none';
+  e.stag=1.6;e.cool=2.2;const dx=e.obj.position.x-P.pos.x,dz=e.obj.position.z-P.pos.z,d=Math.hypot(dx,dz)||1;
+  moveCircle(e.obj.position,dx/d*.9,dz/d*.9,e.rad||.34);say('Você se soltou! CORRA!',1800);sfx.hit(e.obj.position.x,e.obj.position.z)}}
+addEventListener('keydown',e=>{if(P.grab&&['e',' ','a','d','arrowleft','arrowright'].includes(e.key.toLowerCase())){e.preventDefault();grabTap()}});
+const _updEnemyRE=updEnemy;updEnemy=function(e,dt){_updEnemyRE(e,dt);
+ if(state.mode==='play'&&!P.dead&&!P.grab&&e.t==='z'&&!e.boss&&!e.mini&&!e.dead&&!e.sleep&&e.cool<=0){
+  const d=e.obj.position.distanceTo(P.pos);
+  if(d<1.12&&Math.random()<dt*.85){P.grab={e,t:2.3,need:6,taps:0};e.cool=3;e.atk=0;
+   $('grabFx').style.display='flex';groan(e.obj.position.x,e.obj.position.z);shake=.4;
+   if(navigator.vibrate)navigator.vibrate([70,40,70])}}};
+const _hud=hud;hud=function(){_hud();const c=$('cond');if(c){const[t,col]=condOf();c.textContent=t;c.style.color=col;c.classList.toggle('danger',t==='DANGER')}
+ const a=$('ammo');if(a)a.textContent+=`   🎞️ ${P.ink}   🎒 ${slotsUsed()}/${RE.slots}`};
+const _renderInv=renderInv;renderInv=function(){_renderInv();
+ const[t,col]=condOf();let head=`<div class="item"><span><b style="color:${col};letter-spacing:.25em">${t}</b><br><small>Estado de saúde • mochila ${slotsUsed()}/${RE.slots} espaços</small></span></div><div class="slotGrid">`;
+ const icons=[];Object.keys(P.weapons).filter(k=>P.weapons[k]).forEach(k=>icons.push(WEAPONS[k].icon));
+ if(P.herbs)icons.push('🌿');if(P.redHerbs)icons.push('🌺');if(P.mixedHerbs)icons.push('💚');if(P.pills)icons.push('💊');
+ if(P.ink)icons.push('🎞️');if(P.reserve)icons.push('🔫');if(P.fuse)icons.push('🔌');if(P.medallion)icons.push('🏅');
+ Object.keys(P.keys).filter(k=>P.keys[k]).forEach(()=>icons.push('🗝️'));
+ for(let i=0;i<RE.slots;i++)head+=`<div class="slot${icons[i]?'':' empty'}">${icons[i]||'·'}</div>`;
+ head+='</div>';const extra=[];
+ if(P.redHerbs)extra.push(`<div class="item"><span><b>🌺 Ervas vermelhas</b><br><small>${P.redHerbs} — combine com uma verde para curar tudo</small></span>${P.herbs?'<button class="use" data-re="mix">COMBINAR</button>':''}</div>`);
+ if(P.mixedHerbs)extra.push(`<div class="item"><span><b>💚 Ervas mistas</b><br><small>${P.mixedHerbs} — restaura toda a vida</small></span><button class="use" data-re="mixed">USAR</button></div>`);
+ extra.push(`<div class="item"><span><b>🎞️ Fitas de tinta</b><br><small>${P.ink} — salve nas máquinas de escrever</small></span></div>`);
+ if(P.medallion)extra.push('<div class="item"><span><b>🏅 Medalhão do Patriarca</b><br><small>Encaixa em algum lugar do Saguão...</small></span></div>');
+ $('invList').innerHTML=head+$('invList').innerHTML+extra.join('');
+ $('invList').querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{const u=b.dataset.re;
+  if(u==='mix'){if(P.herbs&&P.redHerbs){P.herbs--;P.redHerbs--;P.mixedHerbs++;say('Erva verde + vermelha = erva mista. Cura total.')}} 
+  else{if(P.hp>=100){say('Vida cheia.');return}P.mixedHerbs--;P.hp=100;sfx.heal()}
+  hud();renderInv()})};
+const _hint=hintText;hintText=function(){if(TW.some(p=>near(p,1.9)))return'Máquina de escrever (salvar)';
+ if(BOX.some(p=>near(p,1.9)))return'Baú de itens';if(near(STATUE,1.9))return P.medallion?'Encaixar o medalhão':'Estátua do patriarca';
+ return _hint()};
+const _interact=interact;interact=function(){if(state.mode!=='play'||state.ui||P.dead||P.grab)return;
+ if(TW.some(p=>near(p,1.9))){$('twInfo').textContent='Fitas de tinta: '+P.ink+' • Salvar consome 1 fita. Sem fita, sem save manual.';
+  openUI('twM');return}
+ if(BOX.some(p=>near(p,1.9))){renderBox();openUI('boxM');return}
+ if(near(STATUE,1.9)){if(RE.statueDone){say('A estátua guarda silêncio.');return}
+  if(!P.medallion){readDoc('placa');return}
+  P.medallion=false;RE.statueDone=true;P.ink+=2;P.mixedHerbs++;sfx.unlock();shake=.25;
+  say('O medalhão encaixa. Um compartimento se abre: 2 fitas de tinta e uma erva mista!',4600);hud();return}
+ const it=nearItem();
+ if(it&&(it.d.k==='redherb'||it.d.k==='ink'||it.d.k==='medallion')){
+  const stack=(it.d.k==='redherb'&&P.redHerbs)||(it.d.k==='ink'&&P.ink);
+  if(!stack&&slotsUsed()>=RE.slots){say('Mochila cheia ('+RE.slots+' espaços). Guarde algo no baú.');sfx.locked();return}
+  it.taken=true;it.g.visible=false;sfx.pick();
+  if(it.d.k==='redherb'){P.redHerbs++;say('Erva vermelha guardada. Combine com uma verde na mochila.')}
+  else if(it.d.k==='ink'){P.ink++;say('Fita de tinta guardada. Salve nas máquinas de escrever.')}
+  else{P.medallion=true;say('Você pegou: Medalhão do Patriarca. A placa da estátua no Saguão falava dele...',4200)}
+  hud();return}
+ if(it&&['herb','pills','ammo','weapon','wammo'].includes(it.d.k)){
+  const stack=(it.d.k==='herb'&&P.herbs)||(it.d.k==='pills'&&P.pills)||(it.d.k==='ammo'&&P.reserve)||
+   (it.d.k==='wammo'&&P.wammo[it.d.w][1]>0)||(it.d.k==='weapon'&&P.weapons[it.d.w]);
+  if(!stack&&slotsUsed()>=RE.slots){say('Mochila cheia ('+RE.slots+' espaços). Guarde algo no baú ou use um item.');sfx.locked();return}}
+ _interact()};
+const _resetRE=resetWorld;resetWorld=function(sv){_resetRE(sv);
+ P.ink=sv&&sv.ink!=null?sv.ink:1;P.redHerbs=sv?sv.redHerbs||0:0;P.mixedHerbs=sv?sv.mixedHerbs||0:0;
+ P.medallion=!!(sv&&sv.medallion);RE.statueDone=!!(sv&&sv.statueDone);
+ RE.box=Object.assign({herbs:0,pills:0,redHerbs:0,mixedHerbs:0,ink:0,ammo:0},sv&&sv.box||{});
+ P.grab=null;$('grabFx').style.display='none';hud()};
+const _saveRE=save;save=function(cp){_saveRE(cp);try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');
+ if(s){Object.assign(s,{ink:P.ink,redHerbs:P.redHerbs,mixedHerbs:P.mixedHerbs,medallion:P.medallion,statueDone:RE.statueDone,box:RE.box});
+  localStorage.setItem(SAVE,JSON.stringify(s));if(cp)localStorage.setItem('ms-cap-'+cp,JSON.stringify(s))}}catch(e){}};
+const _stepRE=step;step=function(dt){
+ if(P.grab&&state.mode==='play'){input.x=input.y=0;keys.w=keys.a=keys.s=keys.d=false;
+  P.grab.t-=dt;const e=P.grab.e,dx=P.pos.x-e.obj.position.x,dz=P.pos.z-e.obj.position.z,d=Math.hypot(dx,dz)||1;
+  P.yaw=lookYaw=Math.atan2(-dx,-dz);e.yaw=Math.atan2(dx,dz);
+  if(P.grab.t<=0){P.grab=null;$('grabFx').style.display='none';e.cool=2;hurt(e.dmg+6,e.obj.position);
+   say('A mordida pegou! Use uma erva.',2600)}}
+ _stepRE(dt);
+ if(state.mode==='play'&&!state.ui){RE.doorCd=Math.max(0,RE.doorCd-dt);
+  const tx=tileX(P.pos.x),ty=tileY(P.pos.z),key=tx+','+ty;
+  if(key!==RE.lastTile){const c=MAP[ty]&&MAP[ty][tx];RE.lastTile=key;
+   if(c&&'DSE'.includes(c)&&state.doors[c]&&RE.doorCd<=0){RE.doorCd=5;doorTransition(1050)}}
+  if(P.hp<55&&P.hp>0&&AC){RE.heart2-=dt;if(RE.heart2<=0){tone(56,.13,'sine',P.hp<25?.26:.15);
+   setTimeout(()=>tone(50,.11,'sine',.12),165);RE.heart2=P.hp<25?.62:1.05}}}};
+Object.assign(window.__dbg,{re:{slotsUsed,condOf,doorTransition,grabTap,renderBox,box:()=>RE.box,
+ typewriter:()=>{openUI('twM')},statue:()=>RE.statueDone}});

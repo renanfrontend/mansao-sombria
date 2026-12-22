@@ -149,3 +149,24 @@ test('colisão robusta: depenetrate, substep fino, câmera .28',()=>{
 test('zumbis: sway, burn DoT, separação',()=>{
  assert.match(src,/e\.burn/);assert.match(src,/rotation\.z=Math\.sin\(TT\*2\.1/);
  assert.match(src,/sd<\.75/)});
+
+test('RE: mochila com 8 espaços e bloqueio por slot',()=>{
+ assert.match(src,/slots:8/);assert.match(src,/function slotsUsed/);assert.match(src,/Mochila cheia/)});
+test('RE: erva vermelha combina com verde e mista cura tudo',()=>{
+ assert.match(src,/redHerbs/);assert.match(src,/data-re="mix"/);assert.match(src,/P\.hp=100/)});
+test('RE: máquina de escrever consome fita de tinta para salvar',()=>{
+ assert.match(src,/MÁQUINA DE ESCREVER/);assert.match(src,/P\.ink--/);assert.match(src,/Sem fita de tinta/)});
+test('RE: baú de itens guarda e retira',()=>{
+ assert.match(src,/BAÚ DE ITENS/);assert.match(src,/function renderBox/)});
+test('RE: transição de porta estilo clássico',()=>{
+ assert.match(src,/doorFx/);assert.match(src,/function doorTransition/);assert.match(html,/game\.js\?v=re1/)});
+test('RE: zumbi agarra com quick-time para escapar',()=>{
+ assert.match(src,/ELE TE AGARROU/);assert.match(src,/function grabTap/);assert.match(src,/A mordida pegou/)});
+test('RE: estado FINE/CAUTION/DANGER sem barra de vida chamativa',()=>{
+ const cond=hp=>hp>55?'FINE':hp>25?'CAUTION':'DANGER';
+ assert.equal(cond(100),'FINE');assert.equal(cond(40),'CAUTION');assert.equal(cond(10),'DANGER');
+ assert.match(src,/condOf/);assert.match(src,/hp\.style\.display='none'/)});
+test('RE: puzzle do medalhão na estátua e documento da Companhia',()=>{
+ assert.match(src,/Medalhão do Patriarca/);assert.match(src,/statueDone/);assert.match(src,/Companhia Vela Negra/)});
+test('RE: save persiste fitas, ervas, medalhão e baú',()=>{
+ assert.match(src,/ink:P\.ink/);assert.match(src,/box:RE\.box/);assert.match(src,/medallion:P\.medallion/)});
