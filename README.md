@@ -28,6 +28,15 @@ Referências de design (só o espírito, nenhum asset/marca): **Silent Hill** (n
 - **Modelos novos (fallback automático)**: `boss.glb` Troll Cannibal (Patriarca; clip único de 81s fatiado no motor em idle/walk/run/attack/hit/death), `dog-zombie.glb` (cães, clip run/attack; ressalva de procedência 3Drt no CREDITS.md, fallback Fox CC0) e `crow.glb` (corvo animado, clip TakeOff), otimizados meshopt/WebP ≤1024 via pipeline `binarios/`. Kalaban foi descartado (só Walking) — o Açougueiro usa clone do zumbi + avental/cutelo. Clips Mixamo sneak/crouch/getting-up são usados se existirem. Se um GLB faltar, o jogo usa o visual anterior sem quebrar. Ao trocar um GLB, suba o `?v=` do `load()` em `js/game.js` para furar o cache imutável de `/assets/`.
 - **Trilha de suspense em camadas** (pad dissonante, cordas em tremolo na perseguição, tambores do chefe, reverb), lanterna mais clara e cozinha detalhada (pia, panelas, facas, carcaça, moscas).
 
+## Visual noir (inspiração Max Payne)
+- Menu estilo graphic novel: título vermelho condensado, itens só em texto, item principal maior e linha de descrição embaixo.
+- Tela de título em preto e branco com vermelho seletivo (o carro e o sangue ficam vermelhos) e o protagonista parado na chuva.
+- Abertura em quadrinhos: imagens P&B com retícula e legendas em caixa de papel.
+- Interior: papel de parede damasco marrom/dourado, lambri com chair rail, teto de madeira com vigas, luminárias cônicas penduradas que acendem com a energia, aparadores com vasos e quadros, cabideiro com jaqueta de couro e guarda-roupa de veneziana.
+- HUD: silhueta do corpo que enche de vermelho com o dano + ampulheta da câmera lenta; botões redondos metálicos e ícone de pistola.
+- Tiro: cápsulas ejetadas que quicam no chão e traçantes; na câmera lenta a imagem fica sépia com blur radial.
+- Celular: sem pós-processamento, o P&B do título e o sépia da câmera lenta usam filtro CSS.
+
 ## Controles
 - **Celular**: joystick (empurre até a borda para correr), arraste para olhar, PEGAR/USAR, ATIRAR (segure para mirar), LANTERNA, MOCHILA + atalhos ⏱ câmera lenta, ↺ 180°, ⟳ recarregar, 🗺 mapa, 🎥 câmera.
 - **PC**: WASD + Shift, arrastar o mouse, clique/Espaço atira, botão direito mira, E usar, R recarregar, F lanterna, V câmera, M mapa, I mochila, Q 180°, B câmera lenta.
