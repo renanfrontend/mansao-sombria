@@ -64,3 +64,5 @@ Walking, sem ataque); o mini-chefe O Açougueiro usa clone do zumbi + avental/cu
 Atribuição aos autores acima conforme CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/). Modelos modificados
 (otimização, decimação e renomeação de clips/ossos) a partir dos originais.
+
+Visual noir: texturas e objetos procedurais (canvas/Three.js) feitos para o jogo. Apenas inspiração estética em Max Payne; nenhum asset, logo ou fonte da franquia é usado.
