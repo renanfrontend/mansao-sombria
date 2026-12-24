@@ -28,8 +28,7 @@ namespace MansaoSombria {
    StartCoroutine(LoadClip("intro5.mp3", c => { Narration.clip = c; Narration.PlayDelayed(1.5f); })); }
   /// Áudios da versão web copiados para StreamingAssets/Audio (menu Mansão Sombria → Sincronizar assets da web).
   IEnumerator LoadClip(string file, System.Action<AudioClip> ok) {
-   var url = System.IO.Path.Combine(Application.streamingAssetsPath, "Audio", file);
-   if (!url.Contains("://")) url = "file://" + url;
+   var url = StreamingFiles.Url("Audio", file);
    using (var r = UnityWebRequestMultimedia.GetAudioClip(url, AudioType.MPEG)) {
     yield return r.SendWebRequest();
     if (r.result == UnityWebRequest.Result.Success) ok(DownloadHandlerAudioClip.GetContent(r)); } }

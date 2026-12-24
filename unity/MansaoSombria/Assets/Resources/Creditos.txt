@@ -1,0 +1,19 @@
+MANSÃO SOMBRIA
+Código, narração e trilha: RA Labs.
+
+MODELOS 3D (modificados: otimização e conversão de formato)
+Realistic Zombie Hitman, de Jungle Jim (CC BY 4.0)
+Destroyed car, de arthur @Arthur_mf (CC BY 4.0)
+Haunted House, de Amy @uouoamy (CC BY 4.0)
+Living room - Furniture, Chairs, Sofa and Props, de Dr. Props @marinojofre99 (CC BY 4.0)
+ChairDamaskPurplegold, de Eric Chadwick (CC BY 4.0)
+SheenWoodLeatherSofa, de Eric Chadwick (CC BY 4.0) e Fran Calvente (CC0)
+Fox, de PixelMannen (CC0); rig e animação de tomkranis (CC BY 4.0); conversão de @AsoboStudio e @scurest (CC BY 4.0)
+Lantern, de sbtron e Frank Galligan (CC0)
+Corset, de Microsoft (CC0)
+ScatteringSkull, de Vladimir Petkovic (CC0)
+AntiqueCamera, de Maximillan Kamps (CC0)
+Soldier e X Bot: Adobe Mixamo, conforme os termos do Mixamo.
+
+LICENÇA CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/

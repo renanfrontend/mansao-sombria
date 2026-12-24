@@ -12,6 +12,10 @@ namespace MansaoSombria {
     if(Herbs>0)n++; if(RedHerbs>0)n++; if(MixedHerbs>0)n++;
     if(Pills>0)n++; if(InkRibbons>0)n++; if(ReserveAmmo>0)n++;
     if(HasFuse)n++; if(HasMedallion)n++; return n; } }
+  /// PlayerController é a fonte da verdade dos itens; a mochila espelha para contar espaços.
+  public void Sync(PlayerController p){
+   Herbs=p.Herbs; Pills=p.Pills; ReserveAmmo=p.Reserve; HasFuse=p.HasFuse;
+   KeysOwned=(p.HasBronze?1:0)+(p.HasSilver?1:0)+(p.HasExitKey?1:0); }
   public bool CanTakeNewGroup(bool alreadyStacked)=>alreadyStacked||SlotsUsed<MaxSlots;
   public bool CombineHerbs(){ // verde + vermelha = mista (cura total)
    if(Herbs<=0||RedHerbs<=0) return false;

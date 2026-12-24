@@ -5,15 +5,15 @@ namespace MansaoSombria {
   public enum CamMode { Third, First, Classic } public CamMode Mode; public float Yaw, Pitch;
   public float YawRef => Mode == CamMode.Classic ? classicRef : Yaw; Transform player; float classicRef, turn; int roomKey = -999; Vector3 fixedPos;
   void Start() { var p = FindObjectOfType<PlayerController>(); if (p) { player = p.transform; Yaw = player.eulerAngles.y; } }
-  void LateUpdate() { if (!player) return; float dt = Time.deltaTime;
-   if (Input.GetKeyDown(KeyCode.V)) { Mode = (CamMode)(((int)Mode + 1) % 3); roomKey = -999; var m = player.GetComponentInChildren<GlbModel>(true); if (m) m.gameObject.SetActive(Mode != CamMode.First);
+  void LateUpdate() { if (!player || GameManager.UiOpen) return; float dt = Time.deltaTime;
+   if (GameInput.Camera) { Mode = (CamMode)(((int)Mode + 1) % 3); roomKey = -999; var m = player.GetComponentInChildren<GlbModel>(true); if (m) m.gameObject.SetActive(Mode != CamMode.First);
     GameManager.I.Say("Câmera: " + (Mode == CamMode.Third ? "3ª pessoa" : Mode == CamMode.First ? "1ª pessoa" : "clássica"), 1.3f); }
-   if (Input.GetKeyDown(KeyCode.Q)) turn = 180; if (turn > 0) { float s = Mathf.Min(turn, dt * 640); turn -= s; Yaw += s; }
-   if (Mode != CamMode.Classic) { Yaw += Input.GetAxis("Mouse X") * 2.2f; Pitch = Mathf.Clamp(Pitch - Input.GetAxis("Mouse Y") * 2f, Mode == CamMode.First ? -65 : -25, Mode == CamMode.First ? 65 : 30); }
+   if (GameInput.QuickTurn) turn = 180; if (turn > 0) { float s = Mathf.Min(turn, dt * 640); turn -= s; Yaw += s; }
+   if (Mode != CamMode.Classic) { var look = GameInput.Look; Yaw += look.x; Pitch = Mathf.Clamp(Pitch - look.y, Mode == CamMode.First ? -65 : -25, Mode == CamMode.First ? 65 : 30); }
    var pc = player.GetComponent<PlayerController>();
    var head = player.position + Vector3.up * (pc ? pc.EyeHeight : 1.62f); var rot = Quaternion.Euler(Pitch, Yaw, 0);
    if (Mode == CamMode.First) transform.SetPositionAndRotation(head, rot);
-   else if (Mode == CamMode.Third) { bool aim = Input.GetMouseButton(1);
+   else if (Mode == CamMode.Third) { bool aim = GameInput.Aim;
     var want = head - rot * Vector3.forward * (aim ? 1.85f : 2.9f) + Quaternion.Euler(0, Yaw, 0) * Vector3.right * (aim ? .6f : .48f); var dir = want - head;
     if (Physics.SphereCast(head, .2f, dir.normalized, out var h, dir.magnitude, ~0, QueryTriggerInteraction.Ignore)) want = head + dir.normalized * Mathf.Max(.2f, h.distance - .1f);
     transform.position = Vector3.Lerp(transform.position, want, 1 - Mathf.Pow(.00002f, dt)); transform.rotation = rot; }
@@ -23,6 +23,6 @@ namespace MansaoSombria {
       foreach (var c in new[] { new Vector2(x0, R.yMin), new Vector2(x1, R.yMin), new Vector2(x0, R.yMax - 1), new Vector2(x1, R.yMax - 1) }) {
        var p = MapData.W2(c.x + (c.x == x0 ? -.25f : .25f), c.y + (c.y == R.yMin ? -.25f : .25f)) + Vector3.up * (MapData.WallH - .3f); float d = Vector3.Distance(p, player.position); if (d > best) { best = d; fixedPos = p; } } } }
     transform.position = fixedPos; transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(player.position + Vector3.up * 1.1f - fixedPos), 1 - Mathf.Pow(.01f, dt));
-    if (Mathf.Abs(Input.GetAxisRaw("Horizontal")) + Mathf.Abs(Input.GetAxisRaw("Vertical")) < .1f) { var d = player.position - fixedPos; classicRef = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; } } }
+    if (GameInput.Move.sqrMagnitude < .01f) { var d = player.position - fixedPos; classicRef = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; } } }
  }
 }

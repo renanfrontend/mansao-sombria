@@ -4,8 +4,29 @@ Espelho da versão web: **mesma planta** (`MapData.cs` = `MAP` de `js/game.js`),
 
 ## Abrir e jogar
 1. Unity Hub → Add → `unity/MansaoSombria` → abra com **Unity 2022.3 LTS**. O `manifest.json` já instala `com.unity.cloud.gltfast` 6.5.0.
-2. Menu **Mansão Sombria → Criar cena jogável**: copia `../../assets/models/*.glb` e `../../assets/audio/*.mp3` para `StreamingAssets`, cria os assets de dificuldade e cria `Assets/Scenes/Mansao.unity`.
-3. **Play**. WASD + mouse, Shift corre, **C/Ctrl agacha em silêncio**, botão direito mira (laser), clique/Espaço atira, R recarrega, E usa (e se debate no agarrão), H cura, F lanterna, V câmera (3ª → 1ª → clássica fixa), Q giro 180°, **Esc/Tab dificuldade + capítulos**.
+2. Menu **Mansão Sombria → Criar cena jogável**: copia `ModelosUnity/*.glb`, `../../assets/audio/*.mp3` e `../../assets/intro/cena*.jpg` para `StreamingAssets`, gera as variantes de shader, cria os assets de dificuldade e cria `Assets/Scenes/MainMenu.unity` e `Assets/Scenes/Mansao.unity` (nessa ordem no Build Settings). Termina com a `Mansao` aberta; para começar pelo menu, abra a `MainMenu`.
+3. **Play**. WASD + mouse, Shift corre, **C/Ctrl agacha em silêncio**, botão direito mira (laser), clique/Espaço atira, R recarrega, E usa (e se debate no agarrão), **I mochila**, H cura, F lanterna, V câmera (3ª → 1ª → clássica fixa), Q giro 180°, **Esc/Tab dificuldade + capítulos**.
+
+## Visual noir
+- **Menu** (`Noir/NoirMenu.cs`, cena `MainMenu`): página de graphic novel com as quatro ilustrações da abertura em sépia, título serifado, Continuar / Novo Jogo / Dificuldade / Como Jogar / Créditos. "Novo Jogo" pede confirmação antes de apagar o checkpoint e mantém os capítulos.
+- **HUD** (`Noir/NoirHud.cs`): silhueta que enche de vermelho conforme o dano e ampulheta com o tempo de jogo (vira a cada minuto, pausa com telas abertas e persiste no checkpoint). Na web, a ampulheta mostra a carga da câmera lenta.
+- **Câmera lenta sépia** (`Noir/SlowMotion.cs` + `SepiaEffect.cs` + `Resources/Shaders/SepiaNoir.shader`): ao abater inimigo, escapar do agarrão e morrer. Continua no pipeline **Built-in** (sem URP); fora do efeito não há custo de pós-processamento.
+- `SlowMotion` é o único dono de `Time.timeScale`: documento, cofre, mochila e menu agora **pausam** o jogo, como na web.
+- **Mochila** (`Noir/BackpackUi.cs`): 8 espaços contados por `Inventory`, espelhando os itens do `PlayerController`.
+
+## Controles touch (Android)
+`Controles/TouchControls.cs` aparece no celular ou ao primeiro toque na tela: joystick (até a borda corre), arraste para olhar, **ATIRAR**, **PEGAR/USAR**, **LANTERNA**, **MOCHILA**, mais recarregar, agachar, câmera e menu. Multitoque, dentro da área segura. No agarrão, qualquer toque novo na tela conta. Teclado, mouse e touch passam por `Controles/GameInput.cs`.
+
+## Modelos GLB para Unity
+Os GLB da web usam `EXT_meshopt_compression` + `EXT_texture_webp`, que o glTFast 6.5 não lê: todos cairiam na cápsula `Fallback`. `ModelosUnity/` tem os 13 modelos usados, com os mesmos dados e texturas em JPEG/PNG. Para regenerar após trocar um modelo na web:
+```
+npm i --no-save @gltf-transform/core@4 @gltf-transform/extensions@4 @gltf-transform/functions@4 meshoptimizer sharp
+node scripts/modelos-unity.mjs
+```
+Se o modelo novo usar outra combinação de texturas, acrescente-a em `Assets/Editor/MansaoShaders.cs`.
+
+## Existe em código, mas ainda não está na cena
+`SaveTypewriter` (máquina de escrever), `ItemBox` (baú), `DoorTransition` (transição de porta), ervas vermelha/mista e o puzzle do medalhão **não são instanciados** pelo `MansionBuilder`. O jogo salva por checkpoint automático. Os modelos mais novos da web (Cool Man, Troll, Crow, Zombie Dog etc.) também não foram portados.
 
 ## Sobrevivência v3 (espelho do PR #4)
 - **Dificuldade** (`DifficultySettings.cs`, ScriptableObject): Fácil, Normal, Difícil e Pesadelo — dano, vida e velocidade dos inimigos, munição, ângulo da auto-mira e frequência de sustos, com os mesmos multiplicadores da web. Menu **Mansão Sombria → Criar assets de dificuldade** gera `Assets/Resources/Dificuldades/*.asset` para ajuste no Inspector (atribuídos ao `GameManager` ao criar a cena; sem asset, valem os presets em código). A escolha persiste em `PlayerPrefs` na chave `ms-dif`, igual à web.
@@ -25,15 +46,30 @@ Espelho da versão web: **mesma planta** (`MapData.cs` = `MAP` de `js/game.js`),
 - **Puzzles e história**: fusível → gerador → portas de prata; cofre do escritório (combinação nos diários + relógio parado); 6 documentos; finais A (fuga), B (verdadeiro: todos os diários + carta) e C (sem disparar).
 
 ## Compilar e gerar APK (Android)
-> Este código foi escrito/revisado **estaticamente, sem compilar** (ambiente sem Unity). A primeira compilação deve ser feita no Editor — confira o Console antes de gerar o APK.
+> **Estado:** o C# foi checado com Roslyn (C# 9) contra o código oficial da API do Unity 2022.3.40f1 e do glTFast 6.5.0, nos perfis Editor, Android e Windows: 0 erros. **Ainda não foi aberto no Unity**: importação de pacotes, compilação do shader, cenas e builds precisam ser confirmados no Editor.
 
-1. Abra o projeto no **Unity 2022.3 LTS** e rode **Mansão Sombria → Criar cena jogável** (sincroniza `StreamingAssets/Models|Audio`, cria dificuldades e a cena `Assets/Scenes/Mansao.unity`, já registrada em Build Settings).
-2. **Play** no Editor e valide: menu Esc (dificuldade/capítulos), C agachando perto de um adormecido, cão pela janela, Açougueiro após o Diário 2 e Patriarca na garagem.
-3. File → Build Settings → **Android** → Switch Platform (instale o módulo Android Build Support + SDK/NDK/OpenJDK pelo Unity Hub, se faltar).
-4. Player Settings: **IL2CPP**, **ARM64**, Graphics API **OpenGLES3/Vulkan**, Texture Compression **ASTC**, orientação Landscape. Quality: Medium, sombras Hard 512, Pixel Light Count 4.
-5. Antes de cada build, rode **Mansão Sombria → Sincronizar assets da web** (os GLB/MP3 são lidos de `StreamingAssets`, que funciona em APK via `jar:`).
-6. **Build** (gera o `.apk`) ou **Build And Run** com o celular em depuração USB (Galaxy A15 e similares). Para loja, marque **Build App Bundle (Google Play)** e gere o `.aab`.
-7. **PC (Windows/macOS/Linux)**: Build Settings → PC, Mac & Linux Standalone → Build. Quality: High, sombras Soft 2048.
+1. Abra o projeto no **Unity 2022.3 LTS** com o módulo **Android Build Support** (SDK/NDK + OpenJDK) instalado pelo Hub.
+2. Rode **Mansão Sombria → Criar cena jogável** e valide no **Play**: modelos no lugar das cápsulas, menu, HUD, agarrão, câmera lenta sépia, C perto de um adormecido, cão pela janela, Açougueiro após o Diário 2 e Patriarca na garagem.
+3. **Mansão Sombria → Build → APK Android (teste)**: aplica paisagem, IL2CPP, ARM64, API mínima 24, ASTC e GLES3/Vulkan, recria as cenas e gera `Builds/Android/MansaoSombria.apk`. O tamanho sai no Console.
+4. **Mansão Sombria → Build → Windows 64 bits (teste)** gera `Builds/Windows/MansaoSombria.exe`.
+5. Instale com `adb install -r Builds/Android/MansaoSombria.apk` (depuração USB ligada) ou copie o APK para o celular.
+
+> As cenas são geradas: cada build recria `MainMenu.unity` e `Mansao.unity`. Se editar uma cena à mão, faça o build por File → Build Settings.
+
+Por linha de comando (feche o Editor antes):
+```
+Unity -batchmode -quit -projectPath unity/MansaoSombria -buildTarget Android -executeMethod MansaoSombria.MansaoBuild.BuildAndroid -logFile -
+```
+Troque `-buildTarget Win64` e `BuildWindows` para o PC. Sugestão de Quality no celular: Medium, sombras Hard 512, Pixel Light Count 4. Antes da loja, defina keystore, versão e o identificador final (hoje `com.ralabs.mansaosombria`).
+
+## Build na nuvem (sem Unity no computador)
+`.github/workflows/unity.yml` roda a cada push que mexe em `unity/` (fora da `main`) ou em **Actions → Unity → Run workflow** (depois do merge). Ele compila, abre o jogo num monitor virtual, tira capturas e publica nos artefatos da execução: `capturas`, `apk-android` e `windows`.
+
+Cadastre uma vez, em **Settings → Secrets and variables → Actions → New repository secret**:
+- `UNITY_EMAIL`: e-mail da conta Unity (plano Personal serve);
+- `UNITY_PASSWORD`: senha da conta Unity. Conta criada via Google/Apple precisa antes definir uma senha em id.unity.com.
+
+Sem os secrets, o workflow só avisa e termina. O CI usa o patch mais recente do 2022.3 LTS, porque o 2022.3.40f1 tem alerta de segurança da Unity; vale atualizar o Editor local também.
 
 ## Licenças
-Siga [`../../CREDITS.md`](../../CREDITS.md): CC BY exige crédito ao autor (inclusive o Fox dos cães zumbis — PixelMannen CC0, rig/animação tomkranis CC BY 4.0); Mixamo segue os termos da Adobe; Khronos por modelo.
+Siga [`../../CREDITS.md`](../../CREDITS.md): CC BY exige crédito ao autor (inclusive o Fox dos cães zumbis — PixelMannen CC0, rig/animação tomkranis CC BY 4.0); Mixamo segue os termos da Adobe; Khronos por modelo. O jogo exibe a atribuição em **Créditos** (`Assets/Resources/Creditos.txt`); ao trocar modelos, atualize os dois.

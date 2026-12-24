@@ -1,0 +1,91 @@
+name: Unity
+on:
+  workflow_dispatch:
+  # Sem pull_request: forks nunca executam com os secrets da conta Unity.
+  push:
+    branches-ignore: [main]
+    paths: ['unity/**', '.github/workflows/unity.yml', '.github/workflows/smoke-unity.sh']
+permissions:
+  contents: read
+concurrency:
+  group: unity # a licença Personal atende uma execução por vez
+  cancel-in-progress: false
+env:
+  PROJETO: unity/MansaoSombria
+jobs:
+  licenca:
+    runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.checar.outputs.ok }}
+    steps:
+      - id: checar
+        env:
+          TEM: ${{ secrets.UNITY_EMAIL != '' && secrets.UNITY_PASSWORD != '' }}
+        run: |
+          echo "ok=$TEM" >> "$GITHUB_OUTPUT"
+          [ "$TEM" = true ] || echo "::warning::Cadastre UNITY_EMAIL e UNITY_PASSWORD em Settings > Secrets and variables > Actions."
+  build:
+    needs: licenca
+    if: needs.licenca.outputs.ok == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Liberar espaço em disco
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL && df -h /
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ env.PROJETO }}/Library
+          key: library-${{ hashFiles('unity/MansaoSombria/Packages/manifest.json') }}-${{ github.sha }}
+          restore-keys: library-${{ hashFiles('unity/MansaoSombria/Packages/manifest.json') }}-
+      - uses: buildalon/unity-setup@aa713c5f8402a33d3cc8a51d421f2e829e6bbadd # v3
+        with:
+          unity-version: '2022.3'
+          version-file: ${{ env.PROJETO }}/ProjectSettings/ProjectVersion.txt
+          build-targets: StandaloneLinux64, Android, StandaloneWindows64
+      - uses: buildalon/activate-unity-license@b240f8434b2133b880284bcbfcf036e9517a3a97 # v3
+        with:
+          license: personal
+          username: ${{ secrets.UNITY_EMAIL }}
+          password: ${{ secrets.UNITY_PASSWORD }}
+      - name: Compilar e gerar build Linux
+        id: linux
+        run: &unity |
+          set -o pipefail
+          mkdir -p logs
+          "$UNITY_EDITOR_PATH" -batchmode -nographics -quit -accept-apiupdate -projectPath "$PROJETO" \
+            -buildTarget "$ALVO" -executeMethod "MansaoSombria.MansaoBuild.$METODO" -logFile - 2>&1 | tee "logs/$METODO.log" \
+            | grep -E --line-buffered "error|Error|Exception|warning CS|Build pronto|Exiting" || true
+          status=${PIPESTATUS[0]}
+          [ "$status" -eq 0 ] || { tail -n 120 "logs/$METODO.log"; exit "$status"; }
+        env: { ALVO: Linux64, METODO: BuildLinux }
+      - name: Abrir o jogo e tirar capturas
+        if: steps.linux.outcome == 'success'
+        id: smoke
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool imagemagick libgl1-mesa-dri libglx-mesa0
+          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" \
+            bash .github/workflows/smoke-unity.sh "$PROJETO/Builds/Linux/MansaoSombria.x86_64" capturas
+      - name: APK Android
+        if: steps.linux.outcome == 'success'
+        run: *unity
+        env: { ALVO: Android, METODO: BuildAndroid }
+      - name: Windows
+        if: ${{ !cancelled() && steps.linux.outcome == 'success' }}
+        run: *unity
+        env: { ALVO: Win64, METODO: BuildWindows }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with: { name: capturas, path: "capturas\nlogs", if-no-files-found: ignore }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with: { name: apk-android, path: '${{ env.PROJETO }}/Builds/Android/*.apk', if-no-files-found: ignore }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with: { name: windows, path: '${{ env.PROJETO }}/Builds/Windows', if-no-files-found: ignore }
+      - name: Resultado
+        if: always()
+        run: |
+          ls -la "$PROJETO"/Builds/*/ 2>/dev/null || true
+          [ "${{ steps.smoke.outcome }}" = success ] || { echo "::error::O jogo não passou no teste de abertura; veja o artefato capturas."; exit 1; }
