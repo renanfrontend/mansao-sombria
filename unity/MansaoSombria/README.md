@@ -69,7 +69,7 @@ Cadastre uma vez, em **Settings → Secrets and variables → Actions → New re
 - `UNITY_EMAIL`: e-mail da conta Unity (plano Personal serve);
 - `UNITY_PASSWORD`: senha da conta Unity. Conta criada via Google/Apple precisa antes definir uma senha em id.unity.com.
 
-Sem os secrets, o workflow só avisa e termina. O CI usa o patch mais recente do 2022.3 LTS, porque o 2022.3.40f1 tem alerta de segurança da Unity; vale atualizar o Editor local também.
+Sem os secrets, o workflow só avisa e termina. O CI usa o **2022.3.62f2**, último 2022.3 público com a correção da CVE-2025-59489 (o 2022.3.40f1 do projeto é vulnerável); vale instalar essa versão no Hub também.
 
 ## Licenças
 Siga [`../../CREDITS.md`](../../CREDITS.md): CC BY exige crédito ao autor (inclusive o Fox dos cães zumbis — PixelMannen CC0, rig/animação tomkranis CC BY 4.0); Mixamo segue os termos da Adobe; Khronos por modelo. O jogo exibe a atribuição em **Créditos** (`Assets/Resources/Creditos.txt`); ao trocar modelos, atualize os dois.
