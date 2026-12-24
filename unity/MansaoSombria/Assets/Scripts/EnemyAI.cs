@@ -19,7 +19,7 @@ namespace MansaoSombria {
   public static EnemyAI Boss, Butcher;
   static readonly HashSet<int> SleepIndexes = new HashSet<int> { 0, 2, 4, 6 }; // SLEEP da web
   enum St { Patrol, Alert, Chase } St st;
-  PlayerController pc; CharacterController cc; GlbModel model; Renderer[] rends;
+  PlayerController pc; CharacterController cc; GlbModel model; ZombieGrab grab; Renderer[] rends;
   Vector3 lastKnown, wp, jumpFrom, jumpTo, chargeDir; Vector3? next;
   float cool, atk, stag, slow, think, wait, lost, groan, fall, wakeT, breath;
   float charge, chargeCd, stun, grabCd, grabT; bool atkHit, chargeHit, jumping, started;
@@ -37,6 +37,7 @@ namespace MansaoSombria {
     case Type.Boss: baseHp = 36; Height = 2.68f; Damage = 24f; st = St.Chase; cool = 2f; chargeCd = 4f; Boss = this; break;
     case Type.Butcher: baseHp = 24; Height = 2.05f; Damage = 18f; st = St.Chase; cool = 1.2f; grabCd = 3f; Butcher = this; break;
     default: baseHp = 5; Height = 1.85f; Damage = 14f; break; }
+   if (Kind == Type.Zombie) grab = gameObject.AddComponent<ZombieGrab>();
    MaxHealth = Health = Kind == Type.Dog ? Mathf.Max(2, Difficulty.ScaledHealth(baseHp)) : Difficulty.ScaledHealth(baseHp);
    if (Kind == Type.Zombie && SleepIndexes.Contains(Index)) { // deitado, dormindo
     Sleeping = true; transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0);
@@ -54,6 +55,10 @@ namespace MansaoSombria {
    if (d < r) { lastKnown = p; st = d < r * .5f ? St.Chase : St.Alert; lost = 0; } }
   /// Jogador se debatendo no agarrão do Açougueiro encurta a duração.
   public void Struggle(float seconds) { if (grabT > 0) grabT = Mathf.Max(.01f, grabT - seconds); }
+  /// Fim do agarrão: quem escapa empurra e atordoa o zumbi; após a mordida ele só recua o próximo ataque.
+  public void GrabEnded(bool escaped) { cool = escaped ? 2.2f : 2f; if (!escaped || !pc) return;
+   stag = 1.6f; var away = transform.position - pc.transform.position; away.y = 0;
+   if (cc && cc.enabled) cc.Move(away.normalized * .9f); HorrorAudio.I?.Hit(transform.position); }
   public void Wake() {
    if (!Sleeping || Dead) return; Sleeping = false; wakeT = 1.2f; st = St.Chase;
    if (pc) lastKnown = pc.transform.position;
@@ -109,6 +114,10 @@ namespace MansaoSombria {
      target = wp; sp = Vector3.Distance(wp, transform.position) > .6f ? .55f : 0; }
     sp *= (GameManager.I.PowerOn ? 1.15f : 1f) * dfSp * (slow > 0 ? .5f : 1f) * (stag > 0 ? 0 : 1f);
     if (d < 1.4f && cool <= 0 && pc.Health > 0) { cool = 1.25f; atk = .55f; atkHit = false; }
+    // Agarrão com quick-time (mesmas chances da web): distância < 1,12 m e fora do intervalo de ataque.
+    if (grab.Grabbing) { if (to.sqrMagnitude > .01f) transform.rotation = Quaternion.LookRotation(to); if (model) model.SetSpeed(0); return; }
+    if (d < 1.12f && cool <= 0 && pc.Health > 0 && pc.Grabbed <= 0 && Random.value < dt * .85f) {
+     cool = 3f; atk = 0; grab.Begin(pc); HorrorAudio.I?.Groan(transform.position); return; }
     if (atk > 0) { atk -= dt; sp = 0; float k = 1f - atk / .55f;
      if (!atkHit && k > .5f) { atkHit = true; if (d < 1.75f) pc.TakeDamage(Damage); } }
     if (d < 13 && groan <= 0) { groan = Random.Range(3.5f, 8f); HorrorAudio.I?.Groan(transform.position); } }
@@ -178,7 +187,7 @@ namespace MansaoSombria {
    if (Sleeping) Wake();
    st = St.Chase; if (pc) lastKnown = pc.transform.position;
    BloodFx.Burst(at); HorrorAudio.I?.Hit(at);
-   if (Health <= 0) { Dead = true; GameManager.I.Kills++; if (cc) cc.enabled = false;
+   if (Health <= 0) { Dead = true; GameManager.I.Kills++; SlowMotion.Kill(Kind == Type.Boss || Kind == Type.Butcher); if (grab) grab.enabled = false; if (cc) cc.enabled = false;
     if (model) model.SetSpeed(0);
     if (Kind == Type.Boss) { HorrorAudio.I?.Sting(1f);
      GameManager.I.Say("O Patriarca caiu. A saída está livre — FUJA para o leste!", 4.2f); }

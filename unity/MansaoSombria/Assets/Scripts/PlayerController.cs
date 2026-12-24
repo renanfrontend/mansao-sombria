@@ -25,21 +25,20 @@ namespace MansaoSombria {
    GameManager.I.Say(Sneak ? "Em silêncio: passos mudos, zumbis adormecidos não acordam." : "Andando normal.", 1.6f); }
   public void Push(Vector3 delta) { if (cc) cc.Move(delta); } // empurrão da investida do Patriarca
   void Update() {
-   if (Health <= 0 || GameManager.DocOpen != null || GameManager.PadOpen || GameManager.MenuOpen) return;
+   if (Health <= 0 || GameManager.UiOpen) return;
    float dt = Time.deltaTime; cool -= dt; aimT -= dt;
    if (reload > 0 && (reload -= dt) <= 0) { int n = Mathf.Min(6 - Ammo, Reserve); Ammo += n; Reserve -= n; }
-   if (Input.GetKeyDown(KeyCode.C) || Input.GetKeyDown(KeyCode.LeftControl)) ToggleSneak();
+   if (GameInput.Sneak) ToggleSneak();
    crouchW = Mathf.Lerp(crouchW, Sneak ? 1f : 0f, 1f - Mathf.Pow(.003f, dt));
    if (cc) { cc.height = Mathf.Lerp(1.8f, 1.25f, crouchW); cc.center = Vector3.up * (cc.height / 2f); }
    if (model) { var p = model.transform.localPosition; model.transform.localPosition = new Vector3(p.x, -.26f * crouchW, p.z); }
    bool grabbed = Grabbed > 0;
    if (grabbed) { Grabbed -= dt;
-    if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space)) { Grabbed -= .35f; EnemyAI.Butcher?.Struggle(.35f); }
+    if (GameInput.Struggle) { Grabbed -= .35f; EnemyAI.Butcher?.Struggle(.35f); }
     if (model) model.SetSpeed(0); UpdateLaser(); return; }
-   var inp = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
-   if (inp.sqrMagnitude > 1) inp.Normalize();
-   Aiming = (Input.GetMouseButton(1) || aimT > 0) && reload <= 0;
-   bool run = Input.GetKey(KeyCode.LeftShift) && !Aiming && !Sneak;
+   var inp = GameInput.Move;
+   Aiming = (GameInput.Aim || aimT > 0) && reload <= 0;
+   bool run = GameInput.Run && !Aiming && !Sneak;
    var yaw = Quaternion.Euler(0, rig ? rig.YawRef : transform.eulerAngles.y, 0);
    var move = yaw * new Vector3(inp.x, 0, inp.y);
    float speed = move.magnitude * (run ? Run : Aiming ? 1.5f : Sneak ? SneakSpeed : Walk) * (Health < 30 ? .85f : 1f);
@@ -54,10 +53,10 @@ namespace MansaoSombria {
     if (Sneak) HorrorAudio.I?.QuietStep(transform.position); // sem ruído: MakeNoise não é chamado
     else { HorrorAudio.I?.Footstep(transform.position, run); MapData.MakeNoise(transform.position, run ? 8 : 3); } }
    if (model) model.SetSpeed(speed);
-   if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Space)) Shoot();
-   if (Input.GetKeyDown(KeyCode.R)) Reload(); if (Input.GetKeyDown(KeyCode.E)) Interact();
-   if (Input.GetKeyDown(KeyCode.H)) Heal();
-   if (Input.GetKeyDown(KeyCode.F)) { LightOn = !LightOn; if (flash) flash.enabled = LightOn; }
+   if (GameInput.Fire) Shoot();
+   if (GameInput.Reload) Reload(); if (GameInput.Use) Interact();
+   if (GameInput.Heal) Heal();
+   if (GameInput.Light) { LightOn = !LightOn; if (flash) flash.enabled = LightOn; }
    UpdateLaser(); }
   EnemyAI AutoAim() { EnemyAI best = null; float bs = 1e9f;
    var fw = rig ? Quaternion.Euler(0, rig.Yaw, 0) * Vector3.forward : transform.forward;
@@ -97,9 +96,10 @@ namespace MansaoSombria {
   public void TakeDamage(float d) { if (Health <= 0) return;
    Health -= d * Difficulty.Current.Damage; HorrorAudio.I?.Hurt();
    BloodFx.Burst(transform.position + Vector3.up * 1.2f);
-   if (Health <= 0) { Health = 0; transform.rotation *= Quaternion.Euler(-80, 0, 0); GameManager.I.GameOver(); } }
+   if (Health <= 0) { Health = 0; transform.rotation *= Quaternion.Euler(-80, 0, 0); SlowMotion.Death(); GameManager.I.GameOver(); } }
   public void Heal() { if (Health >= 100) return;
-   if (Herbs > 0) { Herbs--; Health = Mathf.Min(100, Health + 45); }
-   else if (Pills > 0) { Pills--; Health = Mathf.Min(100, Health + 25); } }
+   if (Herbs > 0) UseHerb(); else UsePills(); }
+  public void UseHerb() { if (Herbs <= 0 || Health <= 0 || Health >= 100) return; Herbs--; Health = Mathf.Min(100, Health + 45); }
+  public void UsePills() { if (Pills <= 0 || Health <= 0 || Health >= 100) return; Pills--; Health = Mathf.Min(100, Health + 25); }
  }
 }
