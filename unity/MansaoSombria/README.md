@@ -62,5 +62,14 @@ Unity -batchmode -quit -projectPath unity/MansaoSombria -buildTarget Android -ex
 ```
 Troque `-buildTarget Win64` e `BuildWindows` para o PC. Sugestão de Quality no celular: Medium, sombras Hard 512, Pixel Light Count 4. Antes da loja, defina keystore, versão e o identificador final (hoje `com.ralabs.mansaosombria`).
 
+## Build na nuvem (sem Unity no computador)
+`.github/workflows/unity.yml` roda a cada push que mexe em `unity/` (fora da `main`) ou em **Actions → Unity → Run workflow** (depois do merge). Ele compila, abre o jogo num monitor virtual, tira capturas e publica nos artefatos da execução: `capturas`, `apk-android` e `windows`.
+
+Cadastre uma vez, em **Settings → Secrets and variables → Actions → New repository secret**:
+- `UNITY_EMAIL`: e-mail da conta Unity (plano Personal serve);
+- `UNITY_PASSWORD`: senha da conta Unity. Conta criada via Google/Apple precisa antes definir uma senha em id.unity.com.
+
+Sem os secrets, o workflow só avisa e termina. O CI usa o patch mais recente do 2022.3 LTS, porque o 2022.3.40f1 tem alerta de segurança da Unity; vale atualizar o Editor local também.
+
 ## Licenças
 Siga [`../../CREDITS.md`](../../CREDITS.md): CC BY exige crédito ao autor (inclusive o Fox dos cães zumbis — PixelMannen CC0, rig/animação tomkranis CC BY 4.0); Mixamo segue os termos da Adobe; Khronos por modelo. O jogo exibe a atribuição em **Créditos** (`Assets/Resources/Creditos.txt`); ao trocar modelos, atualize os dois.

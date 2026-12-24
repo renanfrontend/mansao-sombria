@@ -27,6 +27,10 @@ namespace MansaoSombria {
   [MenuItem("Mansão Sombria/Build/Windows 64 bits (teste)")]
   public static void BuildWindows() => Build(BuildTarget.StandaloneWindows64, BuildTargetGroup.Standalone, "Windows/MansaoSombria.exe");
 
+  /// Usado pelo CI para abrir o jogo num monitor virtual e tirar capturas.
+  [MenuItem("Mansão Sombria/Build/Linux 64 bits (teste)")]
+  public static void BuildLinux() => Build(BuildTarget.StandaloneLinux64, BuildTargetGroup.Standalone, "Linux/MansaoSombria.x86_64");
+
   static void Build(BuildTarget target, BuildTargetGroup group, string file) {
    PlayerSettings.companyName = "RA Labs"; PlayerSettings.productName = "Mansão Sombria";
    // Paisagem nos dois sentidos, nunca retrato.
