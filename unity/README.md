@@ -2,15 +2,16 @@
 
 O build jogável e publicado é o web (Three.js) em https://mansao-sombria.vercel.app.
 Este projeto Unity/C# espelha as mecânicas para o Renan compilar no PC dele
-(Unity 2022.3 LTS). **Não foi compilado no ambiente do agente** (sem Unity aqui).
+(Unity 2022.3 LTS). O C# foi checado contra a API oficial, mas **ainda não foi
+aberto no Unity**; estado e próximos passos em `MansaoSombria/README.md`.
 
 ## Mecânicas Resident Evil survival (2026-12-21, game.js?v=re2)
 
 - `Inventory.cs` — mochila com 8 espaços (grupos empilham em 1), erva
   verde+vermelha = mista (cura total), estado FINE/CAUTION/DANGER.
-- `SaveTypewriter.cs` — salvar na máquina de escrever consome 1 fita de tinta.
-- `ItemBox.cs` — baú com conteúdo compartilhado entre todos os baús.
-- `DoorTransition.cs` — transição de porta clássica (tela preta, porta abrindo).
+- (fora da cena por enquanto) `SaveTypewriter.cs` — salvar na máquina de escrever consome 1 fita de tinta.
+- (fora da cena por enquanto) `ItemBox.cs` — baú com conteúdo compartilhado entre todos os baús.
+- (fora da cena por enquanto) `DoorTransition.cs` — transição de porta clássica (tela preta, porta abrindo).
 - `ZombieGrab.cs` — agarrão de zumbi com quick-time (6 toques em 2,3 s).
 
 ## Locomoção, colisão e poses (regras que o web segue e o Unity deve seguir)
