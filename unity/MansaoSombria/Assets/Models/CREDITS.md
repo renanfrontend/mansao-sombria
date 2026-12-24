@@ -27,3 +27,8 @@ Khronos, com atribuição conforme a licença.
    `../../assets/models/*.glb.b64` — decodifique o base64 antes, ou
    baixe o original gratuito no Sketchfab).
 3. Arraste o prefab gerado para a cena e ligue os scripts (ver README).
+
+## Cópias em `ModelosUnity/`
+Os GLB de `unity/MansaoSombria/ModelosUnity/` são os de `assets/models/` convertidos para o
+glTFast (sem meshopt, texturas WebP → JPEG/PNG). Autores e licenças: `CREDITS.md` na raiz do repo.
+A tela **Créditos** do jogo lê `Assets/Resources/Creditos.txt`.
