@@ -422,8 +422,18 @@ function setWorld(w){const out=w==='out';IN.visible=!out;OUT.visible=out;scene.f
 
 /* ================= Carregamento GLB (meshopt + webp, ver CREDITS.md) ================= */
 const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
-const G={},load=n=>G[n]||(G[n]=loader.loadAsync('assets/models/'+n+'.glb?v=qual1'));
-let loaded=0;const TOTAL=24;const prog=()=>{loaded++;const l=$('loading');if(l&&!window.__gameReady)l.textContent='Carregando modelos 3D… '+Math.round(loaded/TOTAL*100)+'%'};
+/* Progresso real do loading: bytes baixados dos modelos essenciais (pesos = tamanho real dos GLB). */
+const ESS={mansion:1780196,ferrari:2196940,protagonist:545204,soldier:556740,zombie:2533592,zombie2:1729576,zombie3:825688,xbot:611424};
+const ESS_TOTAL=Object.values(ESS).reduce((a,b)=>a+b,0),essGot={},essDone={};
+function loadPctCalc(){let got=0;for(const k in ESS)got+=essDone[k]?ESS[k]:Math.min(essGot[k]||0,ESS[k]*.97);
+ return Math.min(96,got/ESS_TOTAL*96)}
+function reportLoad(status){const p=loadPctCalc();if(window.__loadUI)window.__loadUI.set(p,status);
+ const l=$('loading');if(l&&!window.__gameReady)l.textContent='Carregando modelos 3D… '+Math.round(p)+'%'}
+const G={},load=n=>G[n]||(G[n]=new Promise((res,rej)=>{loader.load('assets/models/'+n+'.glb?v=qual1',
+ gl=>{if(ESS[n]){essDone[n]=1;reportLoad()}res(gl)},
+ xhr=>{if(ESS[n]&&xhr.loaded){essGot[n]=xhr.loaded;reportLoad()}},
+ err=>{delete G[n];rej(err)})}));
+let loaded=0;const TOTAL=24;const prog=n=>{loaded++;if(n&&ESS[n]){essDone[n]=1}reportLoad()};
 function envify(o,k){o.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;[].concat(m.material).forEach(x=>{if(x&&'envMapIntensity'in x)x.envMapIntensity=k})}})}
 function fit(src,{h,w,clone=true}={}){const o=clone?src.clone(true):src;const b=new THREE.Box3().setFromObject(o),s=b.getSize(new V3());
  o.scale.multiplyScalar(h?h/s.y:w/Math.max(s.x,s.z));const b2=new THREE.Box3().setFromObject(o),c=b2.getCenter(new V3());
@@ -451,8 +461,8 @@ function updCar(dt){if(!CAR||!OUT.visible)return;
  for(const pt of carSmoke){if(pt.life<=0)continue;pt.life-=dt;if(pt.life<=0){pt.s.visible=false;continue}
   const k=1-pt.life/pt.max;pt.s.position.addScaledVector(pt.vel,dt);pt.vel.y+=dt*.55;pt.vel.multiplyScalar(1-dt*.9);
   const sc=.28+k*1.5;pt.s.scale.set(sc,sc,1);pt.s.material.opacity=.34*(1-k)*(k<.15?k/.15:1);pt.s.material.rotation+=dt*pt.spin}}
-const READY0=load('mansion').then(gl=>{prog();const m=fit(gl.scene,{w:36,clone:false});m.position.set(0,0,-168);envify(m,.35);OUT.add(m)}).catch(()=>{});
-load('ferrari').then(gl=>{prog();CAR=fit(gl.scene,{w:4.5,clone:false});envify(CAR,1);OUT.add(CAR);
+const READY0=load('mansion').then(gl=>{prog('mansion');const m=fit(gl.scene,{w:36,clone:false});m.position.set(0,0,-168);envify(m,.35);OUT.add(m)}).catch(()=>{});
+load('ferrari').then(gl=>{prog('ferrari');CAR=fit(gl.scene,{w:4.5,clone:false});envify(CAR,1);OUT.add(CAR);
  ['wheel_fl','wheel_fr','wheel_rl','wheel_rr'].forEach(n=>{const w=CAR.getObjectByName(n);if(w)carWheels.push(w)});
  if(!carWheels.length)[[-.82,-1.42],[.82,-1.42],[-.82,1.42],[.82,1.42]].forEach(([x,z])=>makeWheel(x,z));
  [-.42,.42].forEach(x=>{const tip=mesh(new THREE.CylinderGeometry(.045,.05,.16,10),std({color:0x3a3d40,roughness:.3,metalness:.9}),x,.26,2.26,CAR,false);tip.rotation.x=PI/2});
@@ -521,13 +531,15 @@ function buildCharUI(){const menu=document.querySelector('#start .menu');if(!men
  panel.querySelectorAll('[data-char]').forEach(el=>el.addEventListener('click',()=>chooseCharacter(el.dataset.char)));
  $('btnCharBack').addEventListener('click',()=>setPreview(false));
  updateCharUI()}
-const READY=Promise.all([READY0,load(CHARACTERS[charChoice].file).then(g=>({g,turn:CHARACTERS[charChoice].turn})).catch(()=>load('soldier').then(g=>({g,turn:PI}))),load('zombie'),load('xbot'),load('zombie2').catch(()=>null),load('zombie3').catch(()=>null)]).then(([,sg,z,x,z2,z3])=>{prog();prog();prog();prog();prog();
+const READY=Promise.all([READY0,load(CHARACTERS[charChoice].file).then(g=>({g,turn:CHARACTERS[charChoice].turn})).catch(()=>load('soldier').then(g=>({g,turn:PI}))),load('zombie'),load('xbot'),load('zombie2').catch(()=>null),load('zombie3').catch(()=>null)]).then(([,sg,z,x,z2,z3])=>{prog(CHARACTERS[charChoice].file);prog('zombie');prog('xbot');prog('zombie2');prog('zombie3');
  setupPlayer(sg.g,sg.turn);
  gun=makeGun();IN.add(gun);vgun=makeGun(1.7);setTimeout(()=>refreshWeapon(),0);bx(0,-.09,-.03,.07,.08,.09,std({color:0xa8775a,roughness:.6,envMapIntensity:1.2}),vgun,false);bx(0,-.1,-.2,.11,.12,.3,std({color:0x1d2228,roughness:.9,envMapIntensity:1.2}),vgun,false);vgun.position.set(.19,-.2,-.42);vgun.rotation.y=PI;vgun.visible=false;camera.add(vgun);
  ZP={gl:z,proto:rig(z,1.85)};ZP.proto.traverse(m=>{if(m.isMesh)[].concat(m.material).forEach(x=>{x.color&&x.color.multiplyScalar(.3);x.roughness=Math.max(x.roughness||0,.8);x.metalness=0})});MP={gl:x,proto:rig(x,1.8)};
  ZPS=[ZP];[z2,z3].forEach(g=>{if(g){const pr=rig(g,1.85);pr.traverse(m=>{if(m.isMesh)[].concat(m.material).forEach(x=>{if(x.color)x.color.multiplyScalar(.35);x.roughness=Math.max(x.roughness||0,.85);x.metalness=0})});ZPS.push({gl:g,proto:pr})}});
  ghost=SkeletonUtils.clone(ZP.proto);ghost.traverse(m=>{if(m.isMesh){m.material=new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.7});m.castShadow=false}});ghost.visible=false;IN.add(ghost);
- spawnAll([]);window.__gameReady=true;const l=$('loading');if(l)l.textContent='Pronto. Toque para entrar.';const b=$('btnStart');if(b&&b.textContent==='CARREGANDO…')b.textContent='ENTRAR NA MANSÃO';
+ spawnAll([]);try{renderer.compile(scene,camera)}catch(e){}
+ window.__gameReady=true;if(window.__loadUI)window.__loadUI.set(100,'Pronto. A porta está aberta.');
+ const l=$('loading');if(l)l.textContent='Pronto. Toque para entrar.';const b=$('btnStart');if(b&&b.textContent==='CARREGANDO…')b.textContent='ENTRAR NA MANSÃO';
  buildCharUI();setTimeout(loadProps,TEST?0:600)});
 function loadProps(){const J=[
  ['car',0,0,{w:4.6,x:wx(33),z:wz(3),rot:PI/2+.08,col:[4.6,2]}],
@@ -897,7 +909,9 @@ function reload(){if(state.mode!=='play'||P.reload>0)return;const W=WEAPONS[P.we
  else if(P.ammo>=6||P.reserve<=0)return;P.reload=1.3;$('reloadTag').style.display='block';sfx.click();setTimeout(()=>noiseB(.12,.12,2500,'highpass'),500);setTimeout(()=>sfx.click(),900)}
 function hurt(dmg,from){if(P.dead||state.mode!=='play')return;P.hp-=dmg*DF().dmg;P.hurt=.4;sfx.hurt();bloodBurst(_v.set(P.pos.x,1.2,P.pos.z),40);$('damage').style.opacity=1;setTimeout(()=>$('damage').style.opacity=0,200);
  shake=.35;if(navigator.vibrate)navigator.vibrate(90);hud();if(P.hp<=0){P.hp=0;P.dead=.001;state.mode='dying';closeUI();tone(55,1.6,'sawtooth',.18,-25);music(.08);
-  setTimeout(()=>{fade(1).then(()=>{$('over').classList.remove('hidden');document.body.classList.remove('play');state.mode='over';state.retry=true;fade(0)})},2000)}}
+  setTimeout(()=>{if(window.__loadUI)window.__loadUI.show('A mansão guardou mais um segredo…');
+   fade(1).then(()=>{$('over').classList.remove('hidden');document.body.classList.remove('play');state.mode='over';state.retry=true;fade(0);
+   if(window.__loadUI)setTimeout(()=>window.__loadUI.hide(),400)})},2000)}}
 let shake=0;
 function groundPlayer(dt){const p=P,m=p.model;if(!m||p.dead)return;const b=p.b||{};let low=1e9;
  for(const f of[b.lToe,b.rToe,b.lFoot,b.rFoot])if(f){f.getWorldPosition(_v);low=Math.min(low,_v.y)}
@@ -1009,7 +1023,7 @@ function playCine(dur,fn,end){cine.on=true;cine.t=0;cine.dur=dur;cine.fn=fn;cine
 function stopCine(skip){if(!cine.on)return;clearTimeout(cine.wd);cine.on=false;$('fade').style.opacity=0;document.body.classList.remove('cine');$('cineTitle').style.opacity=0;const e=cine.end;cine.end=null;try{if(e)e(skip)}catch(err){try{enterInside(true)}catch(_){$('fade').style.opacity=0;document.body.classList.add('play');state.mode='play'}}}
 function fade(to,ms=450){const f=$('fade');f.style.transition=`opacity ${ms}ms`;f.style.opacity=to;if(to===0)setTimeout(()=>{f.style.opacity=0},ms+400);else setTimeout(()=>{if(parseFloat(f.style.opacity||0)>0.9)f.style.opacity=0},4000);return new Promise(r=>setTimeout(r,ms+30))}
 const WALK=new THREE.CatmullRomCurve3([new V3(7.6,1.7,-136.5),new V3(3.4,1.72,-146),new V3(.5,1.78,-152.5),new V3(0,2.6,-158),new V3(0,3.7,-160.8)]);
-function arrival(cb){state.mode='cine';setWorld('out');document.body.classList.remove('play');$('start').classList.add('hidden');setCar(EX.car.x,-36,0,0,0);engineOn(true);
+function arrival(cb){state.mode='cine';if(window.__loadUI)setTimeout(()=>window.__loadUI.hide(),350);setWorld('out');document.body.classList.remove('play');$('start').classList.add('hidden');setCar(EX.car.x,-36,0,0,0);engineOn(true);
  playCine(14.4,(t,dt)=>{const u=clamp(t/7.6,0,1),cz=lerp(-36,EX.car.z,1-Math.pow(1-u,2.2)),v=u<1?(EX.car.z+36)*-2.2*Math.pow(1-u,1.2)/7.6:0;setCar(EX.car.x,cz,0,v,dt);
   if(t<5.6){_v.set(EX.car.x-3.8,1.3+Math.sin(t*.7)*.12,cz+7.6);camera.position.lerp(_v,t<.05?1:1-Math.pow(.02,dt));camera.lookAt(EX.car.x+.4,1,cz-11)}
   else if(t<9.4){const k=ease((t-5.6)/3.8);camera.position.set(lerp(-3,-9,k),lerp(1.6,9,k),lerp(-128,-114,k));camera.lookAt(0,lerp(3,7.5,k),-166)}
@@ -1018,8 +1032,11 @@ function arrival(cb){state.mode='cine';setWorld('out');document.body.classList.r
   if(t>1&&!cine.ev.n){cine.ev.n=1;if(window.__narrate)window.__narrate('intro5')}if(t>1.4&&!cine.ev.ti){cine.ev.ti=1;$('cineTitle').style.opacity=1}
   if(t>5&&!cine.ev.to){cine.ev.to=1;$('cineTitle').style.opacity=0}if(t>6.2&&!cine.ev.l){cine.ev.l=1;lightning()}if(t>7.8&&!cine.ev.e){cine.ev.e=1;engineOn(false)}
  },skip=>{engineOn(false);setCar(EX.car.x,EX.car.z,0,0,0);if(cb)cb(skip);else toTitle()})}
-window.__playArrival=cb=>READY0.then(()=>{audio();arrival(cb)});
-function toTitle(){state.mode='title';setWorld('out');document.body.classList.remove('play');$('start').classList.remove('hidden');fade(0)}
+window.__playArrival=cb=>{if(window.__loadUI&&!window.__gameReady)window.__loadUI.show('Carregando a mansão…');
+ READY0.then(()=>{audio();arrival(cb)})};
+function toTitle(){if(window.__loadUI)window.__loadUI.show('Voltando ao menu…');
+ state.mode='title';setWorld('out');document.body.classList.remove('play');$('start').classList.remove('hidden');fade(0);
+ if(window.__loadUI)setTimeout(()=>window.__loadUI.hide(),500)}
 function resetWorld(sv){P.hp=sv?sv.hp||100:100;P.ammo=sv?sv.ammo??6:6;P.reserve=sv?sv.reserve||0:0;P.herbs=sv?sv.herbs||0:0;P.pills=sv?sv.pills||0:0;P.keys=sv?sv.keys||{}:{};
  P.docs=sv?sv.docs||{}:{};P.fuse=!!(sv&&sv.fuse);P.light=true;P.dead=0;P.cool=P.reload=P.aimT=P.hurt=0;P.yaw=sv&&sv.yaw!=null?sv.yaw:PI/2;lookYaw=P.yaw;pitch=0;
  P.pos.set(sv&&sv.pos?sv.pos.x:wx(2.4),0,sv&&sv.pos?sv.pos.z:wz(3));state.doors=Object.assign({D:false,S:false,E:false},sv&&sv.doors);state.safe=!!(sv&&sv.safe);
@@ -1028,16 +1045,24 @@ function resetWorld(sv){P.hp=sv?sv.hp||100:100;P.ammo=sv?sv.ammo??6:6;P.reserve=
  for(const c of'DSE')doors[c].forEach(d=>{d.open=state.doors[c];d.a=d.open?1.7:0;d.g.rotation.y=d.a});setPower(!!(sv&&sv.power));safeDoor.rotation.y=state.safe?-1.6:0;
  buildItems(sv&&sv.taken);spawnAll(sv&&sv.dead||[]);BT.on=0;BT.charge=1;$('reloadTag').style.display='none';
  ['over','win','start'].forEach(id=>$(id).classList.add('hidden'));closeUI()}
-function startGame(sv){audio();if(!sv&&state.retry){try{sv=JSON.parse(localStorage.getItem(SAVE))}catch(e){}}state.retry=false;resetWorld(sv);
+function startGame(sv){if(window.__loadUI)window.__loadUI.show(sv?'Carregando o checkpoint…':'Preparando a mansão…');
+ audio();if(!sv&&state.retry){try{sv=JSON.parse(localStorage.getItem(SAVE))}catch(e){}}state.retry=false;resetWorld(sv);
  if(sv||state.introDone)enterInside(false);else arrival(()=>enterInside(true))}
-function enterInside(fromDoor){state.introDone=true;fade(1,fromDoor?500:300).then(()=>{try{setWorld('in');state.mode='play';P.light=true;document.body.classList.add('play');$('start').classList.add('hidden');cls.key='';
+function enterInside(fromDoor){state.introDone=true;
+ if(window.__loadUI)window.__loadUI.show(fromDoor?'Entrando na mansão…':'Carregando o checkpoint…');
+ fade(1,fromDoor?500:300).then(()=>{try{setWorld('in');try{renderer.compile(scene,camera)}catch(e){}state.mode='play';P.light=true;document.body.classList.add('play');$('start').classList.add('hidden');cls.key='';
  if(fromDoor){camera.position.set(FRONT.x+.5,1.7,FRONT.z);glide=1.3;try{sfx.door(FRONT.x,FRONT.z)}catch(_){}}else{camera.position.set(P.pos.x-Math.sin(lookYaw)*2.9,1.7,P.pos.z-Math.cos(lookYaw)*2.9)}
  objective();try{music(.16);if(window.__music)window.__music.play()}catch(_){}say(fromDoor?'A porta se fechou atrás de você. Encontre uma saída.':'Checkpoint carregado.',4200);setTimeout(()=>{try{sfx.thunder()}catch(_){}},800);
- }catch(err){state.mode='play';document.body.classList.add('play')}finally{applyViewport();fade(0,700);setTimeout(()=>{$('fade').style.opacity=0},1200)}})}
-window.__startGame=sv=>READY.then(()=>startGame(sv||null)).catch(()=>{const l=$('loading');$('start').classList.remove('hidden');if(l)l.innerHTML='Falha ao baixar os modelos 3D. Verifique a conexão e toque em ENTRAR de novo, ou jogue a <a href="/2d.html" style="color:#ffd98a">versão leve 2D</a>.'});
+ }catch(err){state.mode='play';document.body.classList.add('play')}finally{applyViewport();fade(0,700);
+ if(window.__loadUI)setTimeout(()=>window.__loadUI.hide(),250);
+ setTimeout(()=>{$('fade').style.opacity=0},1200)}})}
+window.__startGame=sv=>{if(window.__loadUI)window.__loadUI.show(window.__gameReady?(sv?'Carregando o checkpoint…':'Preparando a mansão…'):'Carregando a mansão…');
+ return READY.then(()=>startGame(sv||null)).catch(()=>{if(window.__loadUI)window.__loadUI.hide();const l=$('loading');$('start').classList.remove('hidden');if(l)l.innerHTML='Falha ao baixar os modelos 3D. Verifique a conexão e toque em ENTRAR de novo, ou jogue a <a href="/2d.html" style="color:#ffd98a">versão leve 2D</a>.'})};
 window.__continueGame=()=>{let s=null;try{s=JSON.parse(localStorage.getItem(SAVE))}catch(e){}window.__startGame(s)};
 function escape(){state.mode='cine';const end=endingId(),E=ENDINGS[end];try{localStorage.removeItem(SAVE)}catch(e){}
- fade(1,600).then(()=>{setWorld('out');document.body.classList.remove('play');setCar(EX.car.x,EX.car.z,PI,0,0);engineOn(true);let cz=EX.car.z,v=0;winLit.visible=sil.visible=false;
+ if(window.__loadUI)window.__loadUI.show('Fugindo da mansão…');
+ fade(1,600).then(()=>{setWorld('out');document.body.classList.remove('play');setCar(EX.car.x,EX.car.z,PI,0,0);engineOn(true);
+  if(window.__loadUI)setTimeout(()=>window.__loadUI.hide(),600);let cz=EX.car.z,v=0;winLit.visible=sil.visible=false;
   playCine(999,(t,dt)=>{if(t>1.2){v=Math.min(v+dt*5,20);cz+=v*dt}setCar(EX.car.x,cz,PI,v,dt);if(engine)engine.o.frequency.value=48+v*4;
    if(t<4.8){camera.position.set(-4.6,1.5,-143.5);camera.lookAt(EX.car.x,1,cz)}else{const k=clamp((t-4.8)/14,0,1);camera.position.set(lerp(7,5,k),lerp(2.2,5,k),lerp(-112,-140,k));camera.lookAt(WIN.p.x*k,lerp(4,WIN.p.y,k),-165)}
    if(t>5.6&&!cine.ev.w){cine.ev.w=1;winLit.visible=sil.visible=true;whisper(WIN.p.x,WIN.p.z+20)}if(t>8&&!cine.ev.l){cine.ev.l=1;lightning()}},()=>{});
@@ -1532,6 +1557,7 @@ $('c').addEventListener('webglcontextrestored',()=>{const m=$('glmsg');if(m)m.st
 setWorld('out');camera.position.set(1,2.6,-128);camera.lookAt(0,6.4,-166);buildItems([]);
 addEventListener('pointerdown',()=>{audio();if(state.mode==='title'&&window.__music&&!window.__introPlaying)window.__music.play(.22)},{once:true});
 state.started=performance.now();
+window.__loadDbg=()=>({pct:window.__loadPct,ready:!!window.__gameReady,on:!!($('loadScr')&&$('loadScr').classList.contains('on')),tip:($('loadTip')||{}).textContent||''});
 if(window.__startQueued){window.__startQueued=false;window.__startGame(window.__pendingSave||null)}
 if(!TEST)requestAnimationFrame(frame);
 window.__dbg={P,state,get enemies(){return enemies},get items(){return items},wx,wz,camera,scene,READY,READY0,G,
@@ -1601,7 +1627,7 @@ const condOf=()=>P.hp>55?['FINE','#37d67a']:P.hp>25?['CAUTION','#f5c542']:['DANG
 .slot.empty{opacity:.28}`;document.head.appendChild(css);
  const vig=document.createElement('div');vig.id='reVig';document.body.appendChild(vig);
  const gr=document.createElement('div');gr.id='reGrain';document.body.appendChild(gr);
- const df=document.createElement('div');df.id='doorFx';df.innerHTML='<div class="door"><div class="knob"></div></div>';document.body.appendChild(df);
+ const df=document.createElement('div');df.id='doorFx';df.innerHTML='<div class="door"><div class="knob"></div></div><div id="doorTip" style="position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 26px);width:min(88vw,520px);text-align:center;font:italic 14px/1.5 Georgia,serif;color:#f3e9d2;text-shadow:0 2px 10px #000"></div>';document.body.appendChild(df);
  const gf=document.createElement('div');gf.id='grabFx';gf.innerHTML='<button id="grabBtn">⚠ ELE TE AGARROU!<br>TOQUE RÁPIDO PARA ESCAPAR</button>';document.body.appendChild(gf);
  $('grabBtn').addEventListener('pointerdown',e=>{e.preventDefault();grabTap()});
  const hp=$('hpbar');if(hp){hp.style.display='none';const lb=hp.parentNode.querySelector('.small');if(lb)lb.textContent='CONDIÇÃO';const c=document.createElement('div');c.id='cond';c.textContent='FINE';hp.parentNode.insertBefore(c,hp.nextSibling)}
@@ -1626,6 +1652,7 @@ function renderBox(){const rows=[],B=RE.box;
   sfx.click();hud();renderBox()})}
 function doorTransition(ms=1500){const df=$('doorFx');if(!df||df.style.display==='flex')return;
  df.style.display='flex';df.classList.remove('open');void df.offsetWidth;df.classList.add('open');
+ const dt=$('doorTip');if(dt&&window.__loadUI)dt.innerHTML='<b style="color:#ffd98a;font-style:normal;letter-spacing:.12em">DICA</b> · '+window.__loadUI.tip();
  if(AC)creak(P.pos.x,P.pos.z);const prevUi=state.ui;state.ui='__door';
  setTimeout(()=>{df.style.display='none';df.classList.remove('open');if(state.ui==='__door')state.ui=prevUi},ms)}
 const _openDoors=openDoors;openDoors=function(c){_openDoors(c);doorTransition(1550)};

@@ -57,6 +57,24 @@ body.cine #bars:before,body.cine #bars:after{height:11vh}
 body.cine #cineSkip{display:block}
 #cineTitle{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(38px,11vw,84px);letter-spacing:.16em;color:#e6d7b8;text-shadow:0 0 34px #7a1010,0 6px 22px #000;opacity:0;transition:opacity 1.4s;pointer-events:none}
 #loading{font-size:13px;color:#cbb98f;margin-top:10px}
+/* ===== Loading screen (mp3): cobre TODO intervalo de carregamento, nunca tela preta ===== */
+#loadScr{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#05060a url('assets/intro/cena2-porta.jpg') center/cover no-repeat;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
+#loadScr.on{opacity:1;visibility:visible}
+#loadScr:before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(0,0,0,.25),rgba(2,3,6,.88) 78%),linear-gradient(rgba(2,3,6,.32),rgba(2,3,6,.78))}
+#loadScr>*{position:relative;z-index:1}
+#loadTitle{font-size:clamp(26px,7vw,44px);letter-spacing:.22em;color:#e6d7b8;text-shadow:0 0 26px #7a1010,0 4px 16px #000;margin:0}
+#loadRing{width:118px;height:118px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(10,8,6,.88) 58%,rgba(40,26,12,.65) 72%,transparent 73%);box-shadow:0 0 34px rgba(0,0,0,.9),inset 0 0 22px #000;position:relative}
+#loadRing:before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 18%,#c9a86a 42%,#ffe9b0 50%,#c9a86a 58%,transparent 82%);-webkit-mask:radial-gradient(circle,transparent 57%,#000 59%,#000 70%,transparent 72%);mask:radial-gradient(circle,transparent 57%,#000 59%,#000 70%,transparent 72%);animation:loadSpin 1.15s linear infinite;filter:drop-shadow(0 0 7px rgba(255,217,138,.75))}
+#loadRing:after{content:'🗝️';font-size:30px;filter:drop-shadow(0 2px 6px #000);animation:loadPulse 1.6s ease-in-out infinite}
+@keyframes loadSpin{to{transform:rotate(360deg)}}
+@keyframes loadPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.14);opacity:1}}
+#loadPct{font:700 30px Georgia,serif;color:#ffd98a;text-shadow:0 2px 10px #000;min-height:36px}
+#loadBarWrap{width:min(82vw,430px);height:10px;border:1px solid rgba(201,168,106,.75);border-radius:99px;background:rgba(0,0,0,.72);overflow:hidden;box-shadow:0 0 18px rgba(0,0,0,.8)}
+#loadBar{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#7a1010,#c9a86a,#ffe9b0);transition:width .25s ease}
+#loadStatus{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#d8c9a3;text-shadow:0 2px 8px #000}
+#loadTip{max-width:min(88vw,520px);font:italic 15px/1.55 Georgia,serif;color:#f3e9d2;text-shadow:0 2px 10px #000;transition:opacity .4s;min-height:46px}
+#loadTip b{color:#ffd98a;font-style:normal;letter-spacing:.12em}
+
 #intro{position:fixed;inset:0;z-index:20;background:#000;display:none;overflow:hidden}
 #intro.on{display:block}#intro.live{background:transparent}#intro.live #introShade{background:linear-gradient(transparent 70%,rgba(0,0,0,.6))}
 #cpTag{position:absolute;left:16px;top:calc(env(safe-area-inset-top) + 16px);z-index:22;padding:8px 14px;border:1px solid rgba(201,168,106,.6);background:rgba(8,6,6,.78);color:#f3e5c3;font:700 12px Georgia,serif;letter-spacing:.18em;display:none}
@@ -156,6 +174,7 @@ html,body{height:100dvh}
  #start .play{min-height:42px;padding:8px 14px;margin-top:6px}
 }
 </style>
+<link rel="preload" as="image" href="assets/intro/cena2-porta.jpg">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -198,6 +217,7 @@ html,body{height:100dvh}
  </div>
 </div>
 
+<div id="loadScr" role="status" aria-live="polite"><h2 id="loadTitle">MANSÃO SOMBRIA</h2><div id="loadRing" aria-hidden="true"></div><div id="loadPct">0%</div><div id="loadBarWrap"><div id="loadBar"></div></div><div id="loadStatus">Abrindo a porta da mansão…</div><div id="loadTip"></div></div>
 <div id="intro"><div id="cpTag">💾 CHECKPOINT SALVO</div><img id="introImg" alt=""><div id="introShade"></div><div id="introSub"></div><div id="splash"><img id="splashLogo" alt="RA Labs"><div id="splashText">Desenvolvido por RA Labs</div><div id="splashCredits" style="display:none"><div class="small2">Produção e desenvolvimento</div><div class="small2">Artes e direção</div><div style="margin-top:10px;font-size:1.25em;letter-spacing:.08em">Renan Augusto</div></div></div><button id="btnSkip">PULAR ≫</button></div>
 <div class="screen hidden" id="over"><h2>VOCÊ MORREU</h2><p>A mansão guardou mais um segredo.</p><button class="play" data-restart>TENTAR NOVAMENTE</button></div>
 <div class="screen hidden" id="win"><h1 id="winTitle">VOCÊ ESCAPOU</h1><div class="small" id="endTag" style="margin-top:10px"></div><p id="winText"></p><button class="play" data-restart>JOGAR NOVAMENTE</button></div>
@@ -223,6 +243,48 @@ html,body{height:100dvh}
  if(intro&&intro.classList.contains('on')){if(!introSince)introSince=Date.now();else if(Date.now()-introSince>100000){introSince=0;if(window.__endIntro)window.__endIntro()}}else introSince=0;
 }catch(e){}},1000)})();
 
+
+/* Loading com dicas: mesmo componente em todo intervalo de carregamento/transição. */
+window.__loadPct=0;window.__loadStatusTxt='Abrindo a porta da mansão…';
+(function(){var TIPS=[
+ 'O rádio chia quando algo se aproxima. Se chiar, pare e escute.',
+ 'Ervas verdes recuperam 45 de vida. Combine com a vermelha para curar tudo.',
+ 'A lanterna ajuda você a enxergar — e ajuda eles a enxergar você.',
+ 'Munição é escassa: mire na cabeça e não desperdice tiros no escuro.',
+ 'O mapa mostra os cômodos visitados e a cor de cada porta trancada.',
+ 'Correr faz barulho. Perto das criaturas, ande devagar.',
+ 'Máquinas de escrever salvam o jogo. Use as fitas de tinta com sabedoria.',
+ 'Se algo agarrar você, toque na tela repetidamente para se soltar.',
+ 'A bússola no topo aponta o próximo objetivo e a distância até ele.',
+ 'No escuro total, eles dormem. Ligar o gerador acorda a casa inteira.',
+ 'Analgésicos curam na hora pela mochila. Guarde ervas para emergências.',
+ 'Portas de bronze, prata e saída: cada chave abre a sua cor.'];
+ var ti=Math.floor(Math.random()*TIPS.length),timer=null,shownAt=0;
+ function el(id){return document.getElementById(id)}
+ function tip(){var t=el('loadTip');if(!t)return;t.style.opacity=0;
+  setTimeout(function(){t.innerHTML='<b>DICA</b> · '+TIPS[ti%TIPS.length];ti++;t.style.opacity=1},220)}
+ window.__loadUI={
+  show:function(status){var s=el('loadScr');if(!s)return;
+   if(status)window.__loadStatusTxt=status;
+   el('loadStatus').textContent=window.__loadStatusTxt;
+   var p=Math.max(0,Math.min(100,Math.round(window.__loadPct||0)));
+   el('loadPct').textContent=p+'%';el('loadBar').style.width=p+'%';
+   if(!s.classList.contains('on')){s.classList.add('on');shownAt=Date.now();tip();
+    clearInterval(timer);timer=setInterval(tip,4200)}},
+  set:function(pct,status){if(pct!=null)window.__loadPct=Math.max(window.__loadPct||0,Math.min(100,pct));
+   if(status)window.__loadStatusTxt=status;
+   var s=el('loadScr');if(s&&s.classList.contains('on'))window.__loadUI.show();
+   var l=el('loading');if(l&&!window.__gameReady)l.textContent='Carregando modelos 3D… '+Math.round(window.__loadPct)+'%'},
+  hide:function(){var s=el('loadScr');if(!s)return;
+   var wait=Math.max(0,650-(Date.now()-shownAt));
+   setTimeout(function(){s.classList.remove('on');clearInterval(timer)},wait)},
+  tip:function(){return TIPS[ti%TIPS.length]}
+ };
+})();
+
+document.addEventListener('pointerdown',function(e){var t=e.target.closest&&e.target.closest('#btnStart,#btnContinue,[data-restart]');
+ if(t&&!window.__gameReady){if(window.__loadUI)window.__loadUI.show('Carregando a mansão…');
+  if(!window.__startGame)window.__startQueued=true}},true);
 window.__gameReady=false;window.__startQueued=false;
 function __tryStart(e){if(e)e.preventDefault();
  var seen=false;try{seen=!!localStorage.getItem('ms-intro-visto')}catch(x){}
@@ -231,10 +293,11 @@ function __tryStart(e){if(e)e.preventDefault();
 function __startNow(){
  if(window.__startGame){window.__startGame();return}
  window.__startQueued=true;
+ if(window.__loadUI)window.__loadUI.show('Carregando a mansão…');
  var b=document.getElementById('btnStart'),l=document.getElementById('loading');
  if(b)b.textContent='CARREGANDO…';if(l)l.textContent='Carregando o jogo 3D, um instante…';
  setTimeout(function(){if(!window.__gameReady){var l2=document.getElementById('loading');
-  if(l2)l2.innerHTML='A conexão está lenta. Aguarde ou jogue a <a href="/2d.html" style="color:#ffd98a">versão leve 2D</a>.';}},15000);}
+  if(window.__loadUI)window.__loadUI.show('A conexão está lenta — aguarde…');if(l2)l2.innerHTML='A conexão está lenta. Aguarde ou jogue a <a href="/2d.html" style="color:#ffd98a">versão leve 2D</a>.';}},15000);}
 /* Tela cheia: menu + HUD, Fullscreen API com fallback (webkit/iPhone). */
 window.__toggleFullscreen=function(){
  var d=document,el=d.documentElement;
@@ -329,7 +392,7 @@ function impactSound(){try{
  var ng=ctx.createGain();ng.gain.value=.5;n.connect(f);f.connect(ng);ng.connect(ctx.destination);n.start();
 }catch(e){}}
 window.__playIntro=function(cb){
- if(playing)return;playing=true;setTimeout(function(){if(playing)endIntro()},90000);window.__introPlaying=true;idx=0;afterIntro=cb||null;
+ if(playing)return;if(window.__loadUI)window.__loadUI.hide();playing=true;setTimeout(function(){if(playing)endIntro()},90000);window.__introPlaying=true;idx=0;afterIntro=cb||null;
  var intro=$('intro');intro.classList.add('on');intro.classList.remove('live');
  var splash=$('splash'),logo=$('splashLogo'),txt=$('splashText'),cred=$('splashCredits');
  splash.classList.add('on');cred.style.display='none';cred.style.opacity=0;
@@ -369,6 +432,6 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 })();
 </script>
-<script type="module" src="js/game.js?v=fix2612"></script>
+<script type="module" src="js/game.js?v=mp3"></script>
 </body>
 </html>
