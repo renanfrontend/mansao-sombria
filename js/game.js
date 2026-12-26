@@ -1005,9 +1005,9 @@ function updCamera(dt){const p=P.pos;let sx=0,sz=0;if(shake>0){shake=Math.max(0,
 
 /* ================= Cinemáticas (chegada, fuga) e fluxo ================= */
 const cine={on:false,t:0,dur:0,fn:null,end:null,ev:{}};
-function playCine(dur,fn,end){cine.on=true;cine.t=0;cine.dur=dur;cine.fn=fn;cine.end=end;cine.ev={};document.body.classList.add('cine');clearTimeout(cine.wd);cine.wd=setTimeout(()=>{if(cine.on)stopCine(true)},(dur+8)*1000)}
-function stopCine(skip){if(!cine.on)return;clearTimeout(cine.wd);cine.on=false;$('fade').style.opacity=0;document.body.classList.remove('cine');$('cineTitle').style.opacity=0;const e=cine.end;cine.end=null;if(e)e(skip)}
-function fade(to,ms=450){const f=$('fade');f.style.transition=`opacity ${ms}ms`;f.style.opacity=to;if(to===0)setTimeout(()=>{f.style.opacity=0},ms+400);return new Promise(r=>setTimeout(r,ms+30))}
+function playCine(dur,fn,end){cine.on=true;cine.t=0;cine.dur=dur;cine.fn=fn;cine.end=end;cine.ev={};cine.start=performance.now();document.body.classList.add('cine');clearTimeout(cine.wd);cine.wd=setTimeout(()=>{if(cine.on)stopCine(true)},(dur+4)*1000)}
+function stopCine(skip){if(!cine.on)return;clearTimeout(cine.wd);cine.on=false;$('fade').style.opacity=0;document.body.classList.remove('cine');$('cineTitle').style.opacity=0;const e=cine.end;cine.end=null;try{if(e)e(skip)}catch(err){try{enterInside(true)}catch(_){$('fade').style.opacity=0;document.body.classList.add('play');state.mode='play'}}}
+function fade(to,ms=450){const f=$('fade');f.style.transition=`opacity ${ms}ms`;f.style.opacity=to;if(to===0)setTimeout(()=>{f.style.opacity=0},ms+400);else setTimeout(()=>{if(parseFloat(f.style.opacity||0)>0.9)f.style.opacity=0},4000);return new Promise(r=>setTimeout(r,ms+30))}
 const WALK=new THREE.CatmullRomCurve3([new V3(7.6,1.7,-136.5),new V3(3.4,1.72,-146),new V3(.5,1.78,-152.5),new V3(0,2.6,-158),new V3(0,3.7,-160.8)]);
 function arrival(cb){state.mode='cine';setWorld('out');document.body.classList.remove('play');$('start').classList.add('hidden');setCar(EX.car.x,-36,0,0,0);engineOn(true);
  playCine(14.4,(t,dt)=>{const u=clamp(t/7.6,0,1),cz=lerp(-36,EX.car.z,1-Math.pow(1-u,2.2)),v=u<1?(EX.car.z+36)*-2.2*Math.pow(1-u,1.2)/7.6:0;setCar(EX.car.x,cz,0,v,dt);
@@ -1030,9 +1030,10 @@ function resetWorld(sv){P.hp=sv?sv.hp||100:100;P.ammo=sv?sv.ammo??6:6;P.reserve=
  ['over','win','start'].forEach(id=>$(id).classList.add('hidden'));closeUI()}
 function startGame(sv){audio();if(!sv&&state.retry){try{sv=JSON.parse(localStorage.getItem(SAVE))}catch(e){}}state.retry=false;resetWorld(sv);
  if(sv||state.introDone)enterInside(false);else arrival(()=>enterInside(true))}
-function enterInside(fromDoor){state.introDone=true;fade(1,fromDoor?500:300).then(()=>{setWorld('in');state.mode='play';document.body.classList.add('play');cls.key='';
- if(fromDoor){camera.position.set(FRONT.x+.5,1.7,FRONT.z);glide=1.3;sfx.door(FRONT.x,FRONT.z)}else{camera.position.set(P.pos.x-Math.sin(lookYaw)*2.9,1.7,P.pos.z-Math.cos(lookYaw)*2.9)}
- objective();music(.16);if(window.__music)window.__music.play();fade(0,900);say(fromDoor?'A porta se fechou atrás de você. Encontre uma saída.':'Checkpoint carregado.',4200);setTimeout(()=>sfx.thunder(),800)})}
+function enterInside(fromDoor){state.introDone=true;fade(1,fromDoor?500:300).then(()=>{try{setWorld('in');state.mode='play';P.light=true;document.body.classList.add('play');$('start').classList.add('hidden');cls.key='';
+ if(fromDoor){camera.position.set(FRONT.x+.5,1.7,FRONT.z);glide=1.3;try{sfx.door(FRONT.x,FRONT.z)}catch(_){}}else{camera.position.set(P.pos.x-Math.sin(lookYaw)*2.9,1.7,P.pos.z-Math.cos(lookYaw)*2.9)}
+ objective();try{music(.16);if(window.__music)window.__music.play()}catch(_){}say(fromDoor?'A porta se fechou atrás de você. Encontre uma saída.':'Checkpoint carregado.',4200);setTimeout(()=>{try{sfx.thunder()}catch(_){}},800);
+ }catch(err){state.mode='play';document.body.classList.add('play')}finally{applyViewport();fade(0,700);setTimeout(()=>{$('fade').style.opacity=0},1200)}})}
 window.__startGame=sv=>READY.then(()=>startGame(sv||null)).catch(()=>{const l=$('loading');$('start').classList.remove('hidden');if(l)l.innerHTML='Falha ao baixar os modelos 3D. Verifique a conexão e toque em ENTRAR de novo, ou jogue a <a href="/2d.html" style="color:#ffd98a">versão leve 2D</a>.'});
 window.__continueGame=()=>{let s=null;try{s=JSON.parse(localStorage.getItem(SAVE))}catch(e){}window.__startGame(s)};
 function escape(){state.mode='cine';const end=endingId(),E=ENDINGS[end];try{localStorage.removeItem(SAVE)}catch(e){}
@@ -1515,7 +1516,7 @@ function step(dt){TT+=dt;if(grade)grade.uniforms.t.value=TT;const w=dt*(BT.on>0?
  if(state.mode==='preview'){const a=TT*.45,pd=camera.aspect<1?4.3:3.1;camera.position.set(FX+Math.sin(a)*pd,1.55,FZ+2.6+Math.cos(a)*pd);camera.lookAt(FX,1.05,FZ+2.6);previewLight.position.set(camera.position.x,2.1,camera.position.z);
   if(P.mixer)P.mixer.update(dt);if(P.model){P.model.position.copy(P.pos);P.model.rotation.y=PI+Math.sin(TT*.45)*.35;P.model.updateMatrixWorld(true);groundPlayer(dt);blobShadow.position.set(P.pos.x,.015,P.pos.z);blobShadow.visible=true}}
  if(state.mode==='title'){const a=Math.sin(TT*.045)*.45,d=14+9/Math.max(.45,camera.aspect);camera.position.set(Math.sin(a)*d+1,2.6+Math.sin(TT*.13)*.5,-147+Math.cos(a)*d);camera.lookAt(0,7.2,-166)}
- if(cine.on){cine.t+=dt;cine.fn(cine.t,dt);if(cine.t>=cine.dur)stopCine(false)}
+ if(cine.on){cine.t=Math.max(cine.t+dt,(performance.now()-(cine.start||performance.now()))/1000);try{cine.fn(cine.t,dt)}catch(_){stopCine(true)}if(cine.on&&cine.t>=cine.dur)stopCine(false)}
  if(state.mode==='play'&&!state.ui){updatePlayer(dt*(BT.on>0?.85:1));for(const e of enemies)updEnemy(e,w);separate();tension(dt)}
  else if(state.mode==='dying'){P.dead+=dt;animatePlayer(dt,false,false)}
  if(state.mode==='play'||state.mode==='dying'||state.mode==='cutscene')updCamera(dt);else{laser.visible=dot.visible=cone.visible=false;flash.intensity=0}
