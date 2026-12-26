@@ -1765,7 +1765,7 @@ function applyQuality(){
  const f=$('fpsBox');if(f)f.style.display=SET.fps?'block':'none';
 }
 {const css=document.createElement('style');css.textContent=`
-#btnPause{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);z-index:7;width:44px;height:44px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:17px;color:#f3e5c3;cursor:pointer}
+#btnPause{position:fixed;top:calc(env(safe-area-inset-top) + 118px);right:calc(env(safe-area-inset-right) + 10px);z-index:7;width:44px;height:44px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:17px;color:#f3e5c3;cursor:pointer}
 body.play #btnPause{display:flex}
 #fpsBox{position:fixed;left:calc(env(safe-area-inset-left) + 10px);bottom:calc(env(safe-area-inset-bottom) + 118px);z-index:7;display:none;background:rgba(8,6,8,.72);border:1px solid rgba(201,168,106,.5);color:#b7f0c2;border-radius:6px;padding:3px 8px;font:700 12px 'Courier New',monospace;pointer-events:none}
 #hitMark{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(45deg);z-index:6;width:20px;height:20px;opacity:0;pointer-events:none}
@@ -1774,7 +1774,7 @@ body.play #btnPause{display:flex}
 #hitMark.kill:before,#hitMark.kill:after{background:#ff3b30}
 #dmgDir{position:fixed;left:50%;top:50%;width:170px;height:170px;margin:-85px;z-index:6;opacity:0;pointer-events:none;transition:opacity .5s}
 #dmgDir i{position:absolute;left:50%;top:-6px;transform:translateX(-50%);border:13px solid transparent;border-bottom:26px solid rgba(255,40,30,.9);filter:drop-shadow(0 0 8px rgba(255,0,0,.8))}
-#compass{position:fixed;top:calc(env(safe-area-inset-top) + 62px);left:50%;transform:translateX(-50%);z-index:6;display:none;align-items:center;gap:6px;background:rgba(8,6,8,.62);border:1px solid rgba(201,168,106,.45);color:#f3e5c3;border-radius:999px;padding:4px 12px;font:700 12px Georgia,serif;pointer-events:none}
+#compass{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 196px);left:50%;transform:translateX(-50%);z-index:6;display:none;align-items:center;gap:6px;background:rgba(8,6,8,.62);border:1px solid rgba(201,168,106,.45);color:#f3e5c3;border-radius:999px;padding:4px 12px;font:700 12px Georgia,serif;pointer-events:none}
 #compass b{display:inline-block;color:#ffd27a;font-size:15px}
 #pauseM .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;font:600 14px Georgia,serif;color:#e6d7b8;text-align:left}
 #pauseM .seg{display:flex;gap:4px}#pauseM .seg button{background:rgba(30,24,18,.9);color:#cfc4a8;border:1px solid #8a744e;border-radius:6px;padding:7px 9px;font:700 12px Georgia,serif;cursor:pointer}
