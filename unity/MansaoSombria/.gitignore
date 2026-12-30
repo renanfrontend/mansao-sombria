@@ -20,3 +20,7 @@
 sysinfo.txt
 crashlytics-build.properties
 .DS_Store
+
+# Gerados pelo menu "Mansão Sombria" do Editor
+[Aa]ssets/StreamingAssets/
+[Aa]ssets/StreamingAssets.meta

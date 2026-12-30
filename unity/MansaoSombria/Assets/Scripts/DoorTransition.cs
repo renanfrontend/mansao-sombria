@@ -9,6 +9,7 @@ namespace MansaoSombria {
   public GameObject DoorPanel; // painel 3D da porta diante da câmera
   public AudioSource Creak;
   bool busy;
+  public bool Busy=>busy;
   void Awake(){ I=this; if(DoorPanel) DoorPanel.SetActive(false); }
   public void Play(float seconds=1.45f){ if(!busy) StartCoroutine(Run(seconds)); }
   IEnumerator Run(float seconds){

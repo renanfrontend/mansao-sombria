@@ -46,8 +46,11 @@ namespace MansaoSombria {
    var fl = Light("Lanterna", Vector3.zero, 32, 4.6f, new Color(1, .96f, .88f), true); fl.type = LightType.Spot; fl.spotAngle = 57; fl.shadows = LightShadows.Soft;
    fl.transform.SetParent(player.transform, false); fl.transform.localPosition = new Vector3(.15f, 1.4f, .3f);
    player.AddComponent<PlayerController>();
+   player.AddComponent<Inventory>().InkRibbons = 0; // sem máquina de escrever na planta do Unity, a fita não ocupa espaço
+   player.AddComponent<BackpackUi>();
+   gameObject.AddComponent<TouchControls>(); gameObject.AddComponent<SlowMotion>(); gameObject.AddComponent<NoirHud>();
    var cam = new GameObject("Main Camera") { tag = "MainCamera" }; var c0 = cam.AddComponent<Camera>(); c0.nearClipPlane = .05f; c0.fieldOfView = 62;
-   cam.AddComponent<AudioListener>(); cam.AddComponent<CameraRig>(); cam.AddComponent<HorrorAudio>(); cam.AddComponent<SurvivalDirector>();
+   cam.AddComponent<AudioListener>(); cam.AddComponent<CameraRig>(); cam.AddComponent<HorrorAudio>(); cam.AddComponent<SurvivalDirector>(); cam.AddComponent<SepiaEffect>();
    RenderSettings.ambientLight = new Color(.05f, .06f, .08f); RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogColor = new Color(.02f, .03f, .05f); RenderSettings.fogDensity = .055f;
    // Inimigos: zumbis (Sketchfab) e manequins (Xbot) — mesma lista da web
    var spawns = new[] { ('z', 17f, 7.5f), ('z', 30f, 8f), ('z', 13f, 16.5f), ('z', 25f, 16.5f), ('z', 37f, 11f), ('z', 22f, 20.5f), ('z', 23f, 4.2f), ('m', 9f, 16.5f), ('m', 34f, 19.8f) };

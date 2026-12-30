@@ -27,7 +27,7 @@ namespace MansaoSombria {
    return ri >= 0 ? MapData.Rooms[ri].Name : ""; }
   void Update() {
    if (!p) { p = FindObjectOfType<PlayerController>(); if (!p) return; }
-   if (p.Health <= 0 || GameManager.DocOpen != null || GameManager.MenuOpen) return;
+   if (p.Health <= 0 || GameManager.UiOpen) return;
    float dt = Time.deltaTime; var g = GameManager.I; string rn = RoomName();
    // Capítulo recarregado já com o Diário 2 lido e o Açougueiro vivo: ele volta à Sala de Jantar.
    if (reviveT > 0 && (reviveT -= dt) <= 0 && g.Docs.Contains("d2") && !g.EvButcherDown) SpawnButcher();
